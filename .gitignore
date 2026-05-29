@@ -14,11 +14,17 @@ build/
 venv/
 env/
 
-data/datasets/
-data/indexes/
+# Dataset files (large, downloaded at runtime)
+data/datasets/*
+!data/datasets/.gitkeep
+data/indexes/*
+!data/indexes/.gitkeep
+
+# Serialized index artifacts
 *.pkl
 *.faiss
 *.npy
+*.npz
 
 .idea/
 .vscode/
