@@ -6,10 +6,10 @@ import os
 from indexes.inverted_index import InvertedIndex
 from indexes.tfidf_index import TFIDFIndex
 from indexes.bm25_index import BM25Index
+from indexes.document_store import DocumentStore
 
 app = FastAPI(title="Indexing Service", version="1.0.0")
 
-# Absolute path so it works regardless of working directory
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 INDEXES_DIR = Path(os.getenv("INDEXES_DIR", str(_PROJECT_ROOT / "data" / "indexes")))
 
@@ -20,8 +20,9 @@ def _get_or_create(dataset: str) -> dict:
     if dataset not in _registry:
         _registry[dataset] = {
             "inverted": InvertedIndex(),
-            "tfidf": TFIDFIndex(),
-            "bm25": BM25Index(),
+            "tfidf":    TFIDFIndex(),
+            "bm25":     BM25Index(),
+            "store":    DocumentStore(),
         }
     return _registry[dataset]
 
@@ -33,12 +34,15 @@ def _save_all(dataset: str) -> None:
     indexes["inverted"].save(base / "inverted.pkl")
     indexes["tfidf"].save(base / "tfidf")
     indexes["bm25"].save(base / "bm25.pkl")
+    indexes["store"].save(base / "store.pkl")
 
 
 class AddDocumentRequest(BaseModel):
     dataset: str
     doc_id: str
-    text: str
+    text: str          # preprocessed text for indexing
+    raw_text: str = "" # original text for display
+    title: str = ""
 
 
 class BuildRequest(BaseModel):
@@ -61,6 +65,12 @@ class IndexStatsResponse(BaseModel):
     vocab_size: int
 
 
+class DocumentResponse(BaseModel):
+    doc_id: str
+    title: str
+    snippet: str
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "indexing"}
@@ -72,6 +82,8 @@ def add_document(req: AddDocumentRequest):
     indexes["inverted"].add(req.doc_id, req.text)
     indexes["tfidf"].add(req.doc_id, req.text)
     indexes["bm25"].add(req.doc_id, req.text)
+    # Store original text for display
+    indexes["store"].add(req.doc_id, req.raw_text or req.text, req.title)
     return {"status": "added", "doc_id": req.doc_id}
 
 
@@ -80,7 +92,7 @@ def build_indexes(req: BuildRequest):
     indexes = _get_or_create(req.dataset)
     indexes["tfidf"].build()
     indexes["bm25"].build()
-    _save_all(req.dataset)   # auto-save so indexes survive restarts
+    _save_all(req.dataset)
     return {"status": "built_and_saved", "dataset": req.dataset, "num_docs": indexes["inverted"].size()}
 
 
@@ -108,7 +120,32 @@ def load_indexes(req: SaveLoadRequest):
     indexes["inverted"].load(base / "inverted.pkl")
     indexes["tfidf"].load(base / "tfidf")
     indexes["bm25"].load(base / "bm25.pkl")
+    if (base / "store.pkl").exists():
+        indexes["store"].load(base / "store.pkl")
     return {"status": "loaded", "dataset": req.dataset, "num_docs": indexes["inverted"].size()}
+
+
+@app.get("/document/{dataset}/{doc_id}", response_model=DocumentResponse)
+def get_document(dataset: str, doc_id: str):
+    if dataset not in _registry:
+        raise HTTPException(status_code=404, detail=f"Dataset '{dataset}' not loaded.")
+    store: DocumentStore = _registry[dataset]["store"]
+    return DocumentResponse(
+        doc_id=doc_id,
+        title=store.title(doc_id),
+        snippet=store.snippet(doc_id, max_chars=300),
+    )
+
+
+@app.post("/documents/batch")
+def get_documents_batch(dataset: str, doc_ids: list[str]):
+    if dataset not in _registry:
+        raise HTTPException(status_code=404, detail=f"Dataset '{dataset}' not loaded.")
+    store: DocumentStore = _registry[dataset]["store"]
+    return [
+        {"doc_id": d, "title": store.title(d), "snippet": store.snippet(d, 200)}
+        for d in doc_ids
+    ]
 
 
 @app.get("/stats/{dataset}", response_model=IndexStatsResponse)

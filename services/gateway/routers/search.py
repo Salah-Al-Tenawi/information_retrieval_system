@@ -5,9 +5,10 @@ import os
 
 router = APIRouter(prefix="/search", tags=["search"])
 
-PREPROCESSING_URL   = os.getenv("PREPROCESSING_URL",    "http://localhost:8001")
-RETRIEVAL_URL       = os.getenv("RETRIEVAL_URL",         "http://localhost:8003")
+PREPROCESSING_URL    = os.getenv("PREPROCESSING_URL",    "http://localhost:8001")
+RETRIEVAL_URL        = os.getenv("RETRIEVAL_URL",         "http://localhost:8003")
 QUERY_REFINEMENT_URL = os.getenv("QUERY_REFINEMENT_URL", "http://localhost:8005")
+INDEXING_URL         = os.getenv("INDEXING_URL",          "http://localhost:8002")
 
 
 class SearchRequest(BaseModel):
@@ -20,24 +21,48 @@ class SearchRequest(BaseModel):
     use_query_refinement: bool = False
     correct_spelling: bool = True
     expand_synonyms: bool = False
-    # preprocessing options — must match how documents were indexed
     use_stemming: bool = True
     use_lemmatization: bool = False
 
 
-async def _preprocess(client: httpx.AsyncClient, text: str, use_stemming: bool, use_lemmatization: bool) -> str:
-    """Send query through the same preprocessing pipeline used for documents."""
+async def _preprocess(client: httpx.AsyncClient, text: str,
+                      use_stemming: bool, use_lemmatization: bool) -> str:
     try:
         resp = await client.post(
             f"{PREPROCESSING_URL}/process",
-            json={"text": text, "use_stemming": use_stemming, "use_lemmatization": use_lemmatization},
+            json={"text": text, "use_stemming": use_stemming,
+                  "use_lemmatization": use_lemmatization},
             timeout=10.0,
         )
         if resp.status_code == 200:
             return resp.json()["processed"]
     except Exception:
         pass
-    return text  # fallback: return raw query
+    return text
+
+
+async def _enrich_results(client: httpx.AsyncClient,
+                          dataset: str, results: list[dict]) -> list[dict]:
+    """Fetch snippet + title for each result from the indexing document store."""
+    if not results:
+        return results
+    doc_ids = [r["doc_id"] for r in results]
+    try:
+        resp = await client.post(
+            f"{INDEXING_URL}/documents/batch",
+            params={"dataset": dataset},
+            json=doc_ids,
+            timeout=10.0,
+        )
+        if resp.status_code == 200:
+            docs = {d["doc_id"]: d for d in resp.json()}
+            for r in results:
+                info = docs.get(r["doc_id"], {})
+                r["title"]   = info.get("title", r["doc_id"])
+                r["snippet"] = info.get("snippet", "")
+    except Exception:
+        pass
+    return results
 
 
 @router.post("/")
@@ -46,7 +71,7 @@ async def search(req: SearchRequest):
     original_query = req.query
 
     async with httpx.AsyncClient(timeout=30.0) as client:
-        # Step 1: optional query refinement (spelling, expansion)
+        # Step 1 — optional query refinement
         if req.use_query_refinement:
             try:
                 refine_resp = await client.post(
@@ -54,8 +79,8 @@ async def search(req: SearchRequest):
                     json={
                         "query": query,
                         "correct_spelling": req.correct_spelling,
-                        "expand_synonyms": req.expand_synonyms,
-                        "record_history": True,
+                        "expand_synonyms":  req.expand_synonyms,
+                        "record_history":   True,
                     },
                     timeout=10.0,
                 )
@@ -64,31 +89,36 @@ async def search(req: SearchRequest):
             except Exception:
                 pass
 
-        # Step 2: preprocess query with SAME pipeline as documents
-        processed_query = await _preprocess(client, query, req.use_stemming, req.use_lemmatization)
+        # Step 2 — preprocess query with same pipeline as documents
+        processed_query = await _preprocess(
+            client, query, req.use_stemming, req.use_lemmatization
+        )
 
-        # Step 3: retrieve
+        # Step 3 — retrieve
         resp = await client.post(
             f"{RETRIEVAL_URL}/search",
             json={
-                "query": processed_query,
-                "dataset": req.dataset,
-                "model": req.model,
-                "top_k": req.top_k,
-                "bm25_k1": req.bm25_k1,
-                "bm25_b": req.bm25_b,
+                "query":    processed_query,
+                "dataset":  req.dataset,
+                "model":    req.model,
+                "top_k":    req.top_k,
+                "bm25_k1":  req.bm25_k1,
+                "bm25_b":   req.bm25_b,
             },
             timeout=30.0,
         )
+        if resp.status_code != 200:
+            raise HTTPException(status_code=resp.status_code, detail=resp.text)
 
-    if resp.status_code != 200:
-        raise HTTPException(status_code=resp.status_code, detail=resp.text)
+        data = resp.json()
 
-    result = resp.json()
-    result["original_query"]  = original_query
-    result["processed_query"] = processed_query
-    result["refined_query"]   = query if query != original_query else None
-    return result
+        # Step 4 — enrich results with title + snippet from document store
+        data["results"] = await _enrich_results(client, req.dataset, data["results"])
+
+    data["original_query"]  = original_query
+    data["processed_query"] = processed_query
+    data["refined_query"]   = query if query != original_query else None
+    return data
 
 
 @router.get("/suggest")
