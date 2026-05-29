@@ -58,7 +58,8 @@ def test_p10_correct():
 
 
 def test_p5_correct():
-    assert precision_at_k(RETRIEVED, RELEVANT, k=5) == pytest.approx(2 / 5, abs=1e-9)
+    # RETRIEVED[:5] = [d1, d2, d3, d4, d5] — all 3 relevant docs appear → P@5 = 3/5
+    assert precision_at_k(RETRIEVED, RELEVANT, k=5) == pytest.approx(3 / 5, abs=1e-9)
 
 
 # --- nDCG ---
