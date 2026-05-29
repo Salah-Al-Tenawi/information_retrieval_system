@@ -1,0 +1,87 @@
+version: "3.9"
+
+networks:
+  ir_network:
+    driver: bridge
+
+volumes:
+  data_volume:
+
+services:
+
+  gateway:
+    build: ./services/gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - PREPROCESSING_URL=http://preprocessing:8001
+      - INDEXING_URL=http://indexing:8002
+      - RETRIEVAL_URL=http://retrieval:8003
+      - RANKING_URL=http://ranking:8004
+      - QUERY_REFINEMENT_URL=http://query_refinement:8005
+    depends_on:
+      - preprocessing
+      - indexing
+      - retrieval
+      - ranking
+      - query_refinement
+    networks:
+      - ir_network
+
+  preprocessing:
+    build: ./services/preprocessing
+    ports:
+      - "8001:8001"
+    volumes:
+      - data_volume:/app/data
+    networks:
+      - ir_network
+
+  indexing:
+    build: ./services/indexing
+    ports:
+      - "8002:8002"
+    volumes:
+      - data_volume:/app/data
+    networks:
+      - ir_network
+
+  retrieval:
+    build: ./services/retrieval
+    ports:
+      - "8003:8003"
+    volumes:
+      - data_volume:/app/data
+    environment:
+      - EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+    networks:
+      - ir_network
+
+  ranking:
+    build: ./services/ranking
+    ports:
+      - "8004:8004"
+    volumes:
+      - data_volume:/app/data
+    networks:
+      - ir_network
+
+  query_refinement:
+    build: ./services/query_refinement
+    ports:
+      - "8005:8005"
+    volumes:
+      - data_volume:/app/data
+    networks:
+      - ir_network
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - GATEWAY_URL=http://gateway:8000
+    depends_on:
+      - gateway
+    networks:
+      - ir_network
