@@ -9,7 +9,9 @@ from indexes.bm25_index import BM25Index
 
 app = FastAPI(title="Indexing Service", version="1.0.0")
 
-INDEXES_DIR = Path(os.getenv("INDEXES_DIR", "./data/indexes"))
+# Absolute path so it works regardless of working directory
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+INDEXES_DIR = Path(os.getenv("INDEXES_DIR", str(_PROJECT_ROOT / "data" / "indexes")))
 
 _registry: dict[str, dict] = {}
 
