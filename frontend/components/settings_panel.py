@@ -9,7 +9,15 @@ def render_settings() -> dict:
 
         model = st.selectbox(
             "Retrieval Model",
-            ["tfidf", "bm25", "bert", "hybrid_serial", "hybrid_parallel"],
+            ["tfidf", "bm25", "bert", "word2vec", "hybrid_serial", "hybrid_parallel"],
+            format_func=lambda m: {
+                "tfidf": "TF-IDF (VSM)",
+                "bm25": "BM25",
+                "bert": "BERT (Dense)",
+                "word2vec": "Word2Vec",
+                "hybrid_serial": "Hybrid — Serial (cascade)",
+                "hybrid_parallel": "Hybrid — Parallel (RRF fusion)",
+            }.get(m, m),
             key="model",
         )
 

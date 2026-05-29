@@ -11,7 +11,6 @@ app = FastAPI(title="Indexing Service", version="1.0.0")
 
 INDEXES_DIR = Path(os.getenv("INDEXES_DIR", "./data/indexes"))
 
-# In-memory registry: dataset -> index instances
 _registry: dict[str, dict] = {}
 
 
@@ -23,6 +22,15 @@ def _get_or_create(dataset: str) -> dict:
             "bm25": BM25Index(),
         }
     return _registry[dataset]
+
+
+def _save_all(dataset: str) -> None:
+    indexes = _registry[dataset]
+    base = INDEXES_DIR / dataset
+    base.mkdir(parents=True, exist_ok=True)
+    indexes["inverted"].save(base / "inverted.pkl")
+    indexes["tfidf"].save(base / "tfidf")
+    indexes["bm25"].save(base / "bm25.pkl")
 
 
 class AddDocumentRequest(BaseModel):
@@ -39,6 +47,10 @@ class BM25RebuildRequest(BaseModel):
     dataset: str
     k1: float = 1.5
     b: float = 0.75
+
+
+class SaveLoadRequest(BaseModel):
+    dataset: str
 
 
 class IndexStatsResponse(BaseModel):
@@ -66,7 +78,8 @@ def build_indexes(req: BuildRequest):
     indexes = _get_or_create(req.dataset)
     indexes["tfidf"].build()
     indexes["bm25"].build()
-    return {"status": "built", "dataset": req.dataset}
+    _save_all(req.dataset)   # auto-save so indexes survive restarts
+    return {"status": "built_and_saved", "dataset": req.dataset, "num_docs": indexes["inverted"].size()}
 
 
 @app.post("/bm25/rebuild")
@@ -77,23 +90,23 @@ def rebuild_bm25(req: BM25RebuildRequest):
 
 
 @app.post("/save")
-def save_indexes(dataset: str):
-    indexes = _get_or_create(dataset)
-    base = INDEXES_DIR / dataset
-    indexes["inverted"].save(base / "inverted.pkl")
-    indexes["tfidf"].save(base / "tfidf")
-    indexes["bm25"].save(base / "bm25.pkl")
-    return {"status": "saved", "dataset": dataset}
+def save_indexes(req: SaveLoadRequest):
+    if req.dataset not in _registry:
+        raise HTTPException(status_code=404, detail=f"Dataset '{req.dataset}' not in memory.")
+    _save_all(req.dataset)
+    return {"status": "saved", "dataset": req.dataset}
 
 
 @app.post("/load")
-def load_indexes(dataset: str):
-    indexes = _get_or_create(dataset)
-    base = INDEXES_DIR / dataset
+def load_indexes(req: SaveLoadRequest):
+    indexes = _get_or_create(req.dataset)
+    base = INDEXES_DIR / req.dataset
+    if not base.exists():
+        raise HTTPException(status_code=404, detail=f"No saved indexes for '{req.dataset}'.")
     indexes["inverted"].load(base / "inverted.pkl")
     indexes["tfidf"].load(base / "tfidf")
     indexes["bm25"].load(base / "bm25.pkl")
-    return {"status": "loaded", "dataset": dataset}
+    return {"status": "loaded", "dataset": req.dataset, "num_docs": indexes["inverted"].size()}
 
 
 @app.get("/stats/{dataset}", response_model=IndexStatsResponse)

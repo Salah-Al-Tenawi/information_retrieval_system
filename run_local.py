@@ -1,12 +1,13 @@
 """
 Start all IR System services locally (no Docker required).
 
-Each service runs in a subprocess on its designated port.
-Press Ctrl+C to stop all services.
+Each service runs as a subprocess. Gateway starts last, after all
+backend services have had time to initialize.
 
 Usage:
-    python run_local.py              # start all 7 services
+    python run_local.py                # start all services + frontend
     python run_local.py --no-frontend  # skip Streamlit
+    python run_local.py --service preprocessing  # start one service only
 """
 
 import argparse
@@ -20,90 +21,87 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 
 SERVICES = [
-    {"name": "Preprocessing",    "port": 8001, "dir": "services/preprocessing",    "cmd": ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001", "--reload"]},
-    {"name": "Indexing",         "port": 8002, "dir": "services/indexing",          "cmd": ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8002", "--reload"]},
-    {"name": "Retrieval",        "port": 8003, "dir": "services/retrieval",         "cmd": ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8003", "--reload"]},
-    {"name": "Ranking",          "port": 8004, "dir": "services/ranking",           "cmd": ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8004", "--reload"]},
-    {"name": "QueryRefinement",  "port": 8005, "dir": "services/query_refinement",  "cmd": ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8005", "--reload"]},
-    {"name": "Gateway",          "port": 8000, "dir": "services/gateway",           "cmd": ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]},
+    {"name": "Preprocessing",   "port": 8001, "dir": "services/preprocessing",   "args": ["main:app", "--port", "8001"]},
+    {"name": "Indexing",        "port": 8002, "dir": "services/indexing",         "args": ["main:app", "--port", "8002"]},
+    {"name": "Retrieval",       "port": 8003, "dir": "services/retrieval",        "args": ["main:app", "--port", "8003"]},
+    {"name": "Ranking",         "port": 8004, "dir": "services/ranking",          "args": ["main:app", "--port", "8004"]},
+    {"name": "QueryRefinement", "port": 8005, "dir": "services/query_refinement", "args": ["main:app", "--port", "8005"]},
+    # Gateway last — depends on all other services
+    {"name": "Gateway",         "port": 8000, "dir": "services/gateway",          "args": ["main:app", "--port", "8000"]},
 ]
 
-FRONTEND = {"name": "Frontend", "port": 8501, "dir": "frontend", "cmd": ["streamlit", "run", "app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]}
+FRONTEND = {"name": "Frontend", "port": 8501, "dir": "frontend"}
 
 
-def start_service(svc: dict) -> subprocess.Popen:
+def _launch_uvicorn(svc: dict, reload: bool = True) -> subprocess.Popen:
     cwd = ROOT / svc["dir"]
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(cwd)
-    proc = subprocess.Popen(
-        [sys.executable, "-m"] + svc["cmd"] if svc["cmd"][0] != "streamlit" else svc["cmd"],
-        cwd=cwd,
-        env=env,
-    )
-    return proc
+    cmd = [sys.executable, "-m", "uvicorn", "--host", "0.0.0.0"] + svc["args"]
+    if reload:
+        cmd.append("--reload")
+    env = {**os.environ, "PYTHONPATH": str(cwd)}
+    return subprocess.Popen(cmd, cwd=cwd, env=env)
 
 
-def start_uvicorn(svc: dict) -> subprocess.Popen:
-    cwd = ROOT / svc["dir"]
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(cwd)
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn"] + svc["cmd"][1:],
-        cwd=cwd,
-        env=env,
-    )
-    return proc
+def _launch_streamlit() -> subprocess.Popen:
+    cwd = ROOT / FRONTEND["dir"]
+    cmd = [
+        sys.executable, "-m", "streamlit", "run", "app.py",
+        "--server.port", "8501",
+        "--server.address", "0.0.0.0",
+        "--server.headless", "true",
+    ]
+    return subprocess.Popen(cmd, cwd=cwd)
 
 
-def start_streamlit(svc: dict) -> subprocess.Popen:
-    cwd = ROOT / svc["dir"]
-    return subprocess.Popen(svc["cmd"], cwd=cwd)
+def _shutdown(procs: list[subprocess.Popen], sig, frame) -> None:
+    print("\nStopping all services...")
+    for p in procs:
+        p.terminate()
+    for p in procs:
+        try:
+            p.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            p.kill()
+    print("All services stopped.")
+    sys.exit(0)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Run IR System services locally")
     parser.add_argument("--no-frontend", action="store_true", help="Skip Streamlit frontend")
+    parser.add_argument("--no-reload", action="store_true", help="Disable uvicorn --reload")
+    parser.add_argument("--service", choices=[s["name"].lower() for s in SERVICES], help="Start a single service only")
     args = parser.parse_args()
 
     procs: list[subprocess.Popen] = []
+    reload = not args.no_reload
+
+    targets = SERVICES if not args.service else [s for s in SERVICES if s["name"].lower() == args.service]
 
     print("Starting IR System services...\n")
+    for svc in targets:
+        print(f"  ▸ {svc['name']:18s}  →  http://localhost:{svc['port']}")
+        procs.append(_launch_uvicorn(svc, reload=reload))
+        time.sleep(0.8)   # brief stagger so ports don't collide during startup
 
-    for svc in SERVICES:
-        print(f"  Starting {svc['name']} on :{svc['port']}...")
-        proc = start_uvicorn(svc)
-        procs.append(proc)
-        time.sleep(0.5)
-
-    if not args.no_frontend:
-        print(f"  Starting Frontend on :8501...")
-        procs.append(start_streamlit(FRONTEND))
+    if not args.no_frontend and not args.service:
+        print(f"  ▸ {'Frontend':18s}  →  http://localhost:8501")
+        procs.append(_launch_streamlit())
 
     print(f"""
-All services started:
-  Gateway       →  http://localhost:8000
-  Preprocessing →  http://localhost:8001
-  Indexing      →  http://localhost:8002
-  Retrieval     →  http://localhost:8003
-  Ranking       →  http://localhost:8004
-  QueryRefine   →  http://localhost:8005
-  Frontend      →  http://localhost:8501
-  API Docs      →  http://localhost:8000/docs
-
-Press Ctrl+C to stop all services.
+┌─────────────────────────────────────────────┐
+│  IR System running                          │
+│                                             │
+│  Frontend    →  http://localhost:8501       │
+│  API Docs    →  http://localhost:8000/docs  │
+│  Gateway     →  http://localhost:8000       │
+│                                             │
+│  Press Ctrl+C to stop all services          │
+└─────────────────────────────────────────────┘
 """)
 
-    def shutdown(sig, frame):
-        print("\nStopping all services...")
-        for p in procs:
-            p.terminate()
-        for p in procs:
-            p.wait()
-        print("All stopped.")
-        sys.exit(0)
-
-    signal.signal(signal.SIGINT, shutdown)
-    signal.signal(signal.SIGTERM, shutdown)
+    signal.signal(signal.SIGINT,  lambda s, f: _shutdown(procs, s, f))
+    signal.signal(signal.SIGTERM, lambda s, f: _shutdown(procs, s, f))
 
     for p in procs:
         p.wait()

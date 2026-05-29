@@ -2,29 +2,27 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from enum import Enum
 import pickle
-import numpy as np
+import logging
 from pathlib import Path
 import os
-import faiss
-
-from retrievers.vsm_tfidf import VSMRetriever
-from retrievers.bm25_retriever import BM25Retriever
-from retrievers.embedding.bert import BERTRetriever
-from retrievers.hybrid.serial import HybridSerialRetriever
-from retrievers.hybrid.parallel import HybridParallelRetriever
 
 app = FastAPI(title="Retrieval Service", version="1.0.0")
+logger = logging.getLogger("retrieval")
 
 INDEXES_DIR = Path(os.getenv("INDEXES_DIR", "./data/indexes"))
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 
+# dataset -> { model_name -> retriever }
 _retrievers: dict[str, dict] = {}
+# dataset -> set of available model names
+_available: dict[str, set[str]] = {}
 
 
 class ModelType(str, Enum):
     tfidf = "tfidf"
     bm25 = "bm25"
     bert = "bert"
+    word2vec = "word2vec"
     hybrid_serial = "hybrid_serial"
     hybrid_parallel = "hybrid_parallel"
 
@@ -46,51 +44,128 @@ class SearchResponse(BaseModel):
     results: list[dict]
 
 
+class LoadResponse(BaseModel):
+    status: str
+    dataset: str
+    loaded_models: list[str]
+    skipped_models: list[str]
+
+
+def _load_tfidf(base: Path, dataset: str) -> bool:
+    try:
+        from scipy.sparse import load_npz
+        from retrievers.vsm_tfidf import VSMRetriever
+        with open(base / "tfidf.meta.pkl", "rb") as f:
+            meta = pickle.load(f)
+        matrix = load_npz(str(base / "tfidf.matrix.npz"))
+        _retrievers[dataset]["tfidf"] = VSMRetriever(meta["vectorizer"], matrix, meta["doc_ids"])
+        return True
+    except Exception as e:
+        logger.warning(f"[{dataset}] TF-IDF load failed: {e}")
+        return False
+
+
+def _load_bm25(base: Path, dataset: str) -> bool:
+    try:
+        from retrievers.bm25_retriever import BM25Retriever
+        with open(base / "bm25.pkl", "rb") as f:
+            data = pickle.load(f)
+        _retrievers[dataset]["bm25"] = BM25Retriever(
+            data["tokenized_docs"], data["doc_ids"], data["k1"], data["b"]
+        )
+        return True
+    except Exception as e:
+        logger.warning(f"[{dataset}] BM25 load failed: {e}")
+        return False
+
+
+def _load_bert(base: Path, dataset: str) -> bool:
+    try:
+        import faiss
+        from retrievers.embedding.bert import BERTRetriever
+        faiss_path = base / "vector.faiss"
+        meta_path = base / "vector.meta.pkl"
+        if not faiss_path.exists() or not meta_path.exists():
+            logger.info(f"[{dataset}] FAISS index not found — skipping BERT. Run build_vector_index.py first.")
+            return False
+        index = faiss.read_index(str(faiss_path))
+        with open(meta_path, "rb") as f:
+            meta = pickle.load(f)
+        _retrievers[dataset]["bert"] = BERTRetriever(EMBEDDING_MODEL, index, meta["doc_ids"])
+        return True
+    except Exception as e:
+        logger.warning(f"[{dataset}] BERT load failed: {e}")
+        return False
+
+
+def _build_hybrids(dataset: str) -> list[str]:
+    from retrievers.hybrid.serial import HybridSerialRetriever
+    from retrievers.hybrid.parallel import HybridParallelRetriever
+
+    loaded = []
+    r = _retrievers[dataset]
+    has_tfidf = "tfidf" in r
+    has_bm25 = "bm25" in r
+    has_bert = "bert" in r
+
+    # Serial: BM25 → BERT rerank (fallback: TF-IDF → BM25)
+    if has_bm25 and has_bert:
+        r["hybrid_serial"] = HybridSerialRetriever(first=r["bm25"], second=r["bert"], candidate_k=100)
+        loaded.append("hybrid_serial")
+    elif has_tfidf and has_bm25:
+        r["hybrid_serial"] = HybridSerialRetriever(first=r["tfidf"], second=r["bm25"], candidate_k=100)
+        loaded.append("hybrid_serial")
+
+    # Parallel: all available retrievers fused via RRF
+    parallel_retrievers = [v for k, v in r.items() if k in ("tfidf", "bm25", "bert")]
+    if len(parallel_retrievers) >= 2:
+        r["hybrid_parallel"] = HybridParallelRetriever(retrievers=parallel_retrievers, fusion="rrf")
+        loaded.append("hybrid_parallel")
+
+    return loaded
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "retrieval"}
 
 
-@app.post("/load/{dataset}")
+@app.post("/load/{dataset}", response_model=LoadResponse)
 def load_dataset(dataset: str):
     base = INDEXES_DIR / dataset
+    if not base.exists():
+        raise HTTPException(status_code=404, detail=f"No index directory for '{dataset}'. Run indexing first.")
+
     _retrievers[dataset] = {}
+    loaded, skipped = [], []
 
-    with open(base / "tfidf.meta.pkl", "rb") as f:
-        tfidf_data = pickle.load(f)
-    from scipy.sparse import load_npz
-    matrix = load_npz(str(base / "tfidf.matrix.npz"))
-    _retrievers[dataset]["tfidf"] = VSMRetriever(tfidf_data["vectorizer"], matrix, tfidf_data["doc_ids"])
+    for name, loader in [("tfidf", _load_tfidf), ("bm25", _load_bm25), ("bert", _load_bert)]:
+        if loader(base, dataset):
+            loaded.append(name)
+        else:
+            skipped.append(name)
 
-    with open(base / "bm25.pkl", "rb") as f:
-        bm25_data = pickle.load(f)
-    _retrievers[dataset]["bm25"] = BM25Retriever(
-        bm25_data["tokenized_docs"], bm25_data["doc_ids"], bm25_data["k1"], bm25_data["b"]
-    )
+    loaded += _build_hybrids(dataset)
+    _available[dataset] = set(loaded)
 
-    faiss_index = faiss.read_index(str(base / "vector.faiss"))
-    with open(base / "vector.meta.pkl", "rb") as f:
-        vec_meta = pickle.load(f)
-    _retrievers[dataset]["bert"] = BERTRetriever(EMBEDDING_MODEL, faiss_index, vec_meta["doc_ids"])
+    logger.info(f"[{dataset}] Loaded: {loaded} | Skipped: {skipped}")
+    return LoadResponse(status="loaded", dataset=dataset, loaded_models=loaded, skipped_models=skipped)
 
-    vsm = _retrievers[dataset]["tfidf"]
-    bert = _retrievers[dataset]["bert"]
-    _retrievers[dataset]["hybrid_serial"] = HybridSerialRetriever(first=vsm, second=bert, candidate_k=100)
-    _retrievers[dataset]["hybrid_parallel"] = HybridParallelRetriever(
-        retrievers=[vsm, _retrievers[dataset]["bm25"], bert], fusion="rrf"
-    )
 
-    return {"status": "loaded", "dataset": dataset}
+@app.get("/available/{dataset}")
+def get_available(dataset: str):
+    return {"dataset": dataset, "models": list(_available.get(dataset, set()))}
 
 
 @app.post("/search", response_model=SearchResponse)
 def search(req: SearchRequest):
     if req.dataset not in _retrievers:
-        raise HTTPException(status_code=404, detail=f"Dataset '{req.dataset}' not loaded.")
+        raise HTTPException(status_code=404, detail=f"Dataset '{req.dataset}' not loaded. Call /load/{req.dataset} first.")
 
     retriever = _retrievers[req.dataset].get(req.model.value)
     if retriever is None:
-        raise HTTPException(status_code=400, detail=f"Model '{req.model}' not available.")
+        available = list(_available.get(req.dataset, set()))
+        raise HTTPException(status_code=400, detail=f"Model '{req.model}' not available for '{req.dataset}'. Available: {available}")
 
     if req.model == ModelType.bm25:
         results = retriever.retrieve(req.query, top_k=req.top_k, k1=req.bm25_k1, b=req.bm25_b)

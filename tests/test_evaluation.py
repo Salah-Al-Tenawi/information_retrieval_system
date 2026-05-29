@@ -9,6 +9,7 @@ from evaluators.metrics import (
 )
 
 RELEVANT = {"d1", "d3", "d5"}
+RELEVANT_LIST = ["d1", "d3", "d5"]   # deterministic order for ideal-retrieval tests
 RETRIEVED = ["d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "d10"]
 RETRIEVED_NONE = ["d6", "d7", "d8", "d9", "d10"]
 
@@ -16,7 +17,7 @@ RETRIEVED_NONE = ["d6", "d7", "d8", "d9", "d10"]
 # --- Average Precision ---
 
 def test_ap_perfect():
-    assert average_precision(["d1", "d3", "d5"], RELEVANT) == 1.0
+    assert average_precision(RELEVANT_LIST, RELEVANT) == 1.0
 
 
 def test_ap_zero():
@@ -68,7 +69,8 @@ def test_ndcg_range():
 
 
 def test_ndcg_perfect():
-    retrieved = list(RELEVANT) + ["x", "y"]
+    # Use deterministic list, not set iteration order
+    retrieved = RELEVANT_LIST + ["x", "y"]
     assert ndcg(retrieved, RELEVANT) == pytest.approx(1.0, abs=1e-9)
 
 
