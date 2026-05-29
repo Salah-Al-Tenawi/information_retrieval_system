@@ -78,9 +78,9 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "8501:8501"
+      - "5173:80"
     environment:
-      - GATEWAY_URL=http://gateway:8000
+      - VITE_GATEWAY_URL=http://localhost:8000
     depends_on:
       - gateway
     networks:
