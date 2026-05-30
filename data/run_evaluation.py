@@ -41,14 +41,20 @@ MODELS = ["tfidf", "bm25", "bert", "hybrid_serial", "hybrid_parallel"]
 # ─── Metric helpers ──────────────────────────────────────────────────────────
 
 def _ap(retrieved: list[str], relevant: set[str]) -> float:
+    """
+    Standard Average Precision.
+    AP = (1/R) * sum_{k: rel@k=1} Precision@k
+    where R = number of relevant documents.
+    """
     if not relevant:
         return 0.0
+    R = len(relevant)
     hits, total = 0, 0.0
     for i, doc in enumerate(retrieved, 1):
         if doc in relevant:
             hits += 1
-            total += hits / i
-    return total / len(relevant)
+            total += hits / i          # Precision@i
+    return min(1.0, total / R)         # cap at 1.0 for safety
 
 
 def _recall(retrieved: list[str], relevant: set[str]) -> float:
@@ -59,15 +65,25 @@ def _p_at_k(retrieved: list[str], relevant: set[str], k: int = 10) -> float:
     return len(set(retrieved[:k]) & relevant) / k if k else 0.0
 
 
-def _dcg(retrieved: list[str], relevant: set[str]) -> float:
-    return sum(1.0 / math.log2(i + 2) for i, d in enumerate(retrieved) if d in relevant)
+def _dcg(scores: list[float]) -> float:
+    """Graded DCG from a list of relevance scores."""
+    return sum(s / math.log2(i + 2) for i, s in enumerate(scores))
 
 
-def _ndcg(retrieved: list[str], relevant: set[str]) -> float:
-    actual = _dcg(retrieved, relevant)
-    ideal_top = sorted(relevant)[:len(retrieved)]
-    ideal = _dcg(ideal_top + [""] * max(0, len(retrieved) - len(ideal_top)), relevant)
-    return actual / ideal if ideal > 0 else 0.0
+def _ndcg(retrieved: list[str], relevant: set[str], k: int | None = None) -> float:
+    """
+    Binary nDCG: relevant=1, non-relevant=0.
+    Ideal places all R relevant docs at the top positions.
+    """
+    top = retrieved[:k] if k else retrieved
+    R   = len(relevant)
+    if R == 0:
+        return 0.0
+    actual_scores = [1.0 if d in relevant else 0.0 for d in top]
+    # Ideal: R ones followed by zeros
+    ideal_scores  = [1.0] * min(R, len(top)) + [0.0] * max(0, len(top) - R)
+    ideal = _dcg(ideal_scores)
+    return min(1.0, _dcg(actual_scores) / ideal) if ideal > 0 else 0.0
 
 
 def aggregate(per_query: list[dict]) -> dict:
