@@ -21,7 +21,7 @@ const SELECTED = {
   red:    "border-red-500 bg-red-50 text-red-700",
 };
 
-export default function SettingsPanel({ settings, onChange }) {
+export default function SettingsPanel({ settings, onChange, onModelsLoaded }) {
   const [availableModels, setAvailableModels] = useState([]);
   const [availableDatasets, setAvailableDatasets] = useState([]);
 
@@ -49,8 +49,15 @@ export default function SettingsPanel({ settings, onChange }) {
   useEffect(() => {
     if (!settings.dataset) return;
     api.availableModels(settings.dataset)
-      .then((d) => setAvailableModels(d.models || []))
-      .catch(() => setAvailableModels([]));
+      .then((d) => {
+        const models = d.models || [];
+        setAvailableModels(models);
+        onModelsLoaded?.(models);
+      })
+      .catch(() => {
+        setAvailableModels([]);
+        onModelsLoaded?.([]);
+      });
   }, [settings.dataset]);
 
   const datasets = availableDatasets.length > 0 ? availableDatasets : ALL_DATASETS;
