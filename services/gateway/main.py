@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import search, index, evaluate
+from routers import search, index, evaluate, cluster
 
 app = FastAPI(
     title="IR System — API Gateway",
@@ -18,6 +18,7 @@ app.add_middleware(
 app.include_router(search.router)
 app.include_router(index.router)
 app.include_router(evaluate.router)
+app.include_router(cluster.router)
 
 
 @app.get("/health")
@@ -36,6 +37,7 @@ def root():
             "retrieval": ":8003",
             "ranking": ":8004",
             "query_refinement": ":8005",
+            "clustering": ":8006",
         },
     }
 

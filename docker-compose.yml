@@ -75,6 +75,13 @@ services:
     networks:
       - ir_network
 
+  clustering:
+    build: ./services/clustering
+    ports:
+      - "8006:8006"
+    networks:
+      - ir_network
+
   frontend:
     build: ./frontend
     ports:

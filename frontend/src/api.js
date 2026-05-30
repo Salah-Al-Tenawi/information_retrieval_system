@@ -37,4 +37,7 @@ export const api = {
     post("/evaluate/", { model, dataset, results_per_query, qrels }),
 
   compareModels: (evaluations) => post("/evaluate/compare", evaluations),
+
+  clusterResults: (doc_ids, dataset, max_clusters = 6) =>
+    post("/cluster/results", { doc_ids, dataset, max_clusters }),
 };
