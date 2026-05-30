@@ -17,6 +17,9 @@ const DEFAULT_SETTINGS = {
   useRefinement: false,
   spellCorrect: true,
   expandSynonyms: false,
+  useLTR: false,
+  usePersonalization: false,
+  userId: "user_1",
 };
 
 const TABS = [
@@ -55,7 +58,26 @@ export default function SearchPage() {
         correct_spelling:     settings.spellCorrect,
         expand_synonyms:      settings.expandSynonyms,
       });
-      setResults(data);
+      let finalData = data;
+
+      // Optional: LTR re-ranking
+      if (settings.useLTR && data.results?.length > 0) {
+        try {
+          const ltrData = await api.ltrRank(query, settings.dataset, data.results);
+          if (ltrData.ltr_applied) finalData = { ...data, results: ltrData.results };
+        } catch { /* silently skip if no model trained */ }
+      }
+
+      // Optional: Personalization re-ranking
+      if (settings.usePersonalization && settings.userId && finalData.results?.length > 0) {
+        try {
+          await api.personalizationRecord(settings.userId, query);
+          const pData = await api.personalizationRerank(settings.userId, finalData.results, settings.topK);
+          if (pData.personalized) finalData = { ...finalData, results: pData.results };
+        } catch { /* silently skip */ }
+      }
+
+      setResults(finalData);
       setLatency(Math.round(performance.now() - t0));
       setClusters(null);
       push(query, settings.dataset, settings.model);

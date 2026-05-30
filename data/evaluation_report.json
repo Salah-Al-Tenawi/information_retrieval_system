@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-05-30T12:56:34.004060",
+  "results": {
+    "quora": {
+      "tfidf": {
+        "MAP": 0.6604,
+        "Recall": 0.996,
+        "P@10": 0.118,
+        "nDCG": 0.7833,
+        "num_queries": 50
+      },
+      "bm25": {
+        "MAP": 0.6728,
+        "Recall": 0.9949,
+        "P@10": 0.114,
+        "nDCG": 0.7849,
+        "num_queries": 50
+      },
+      "hybrid_serial": {
+        "MAP": 0.6711,
+        "Recall": 0.9471,
+        "P@10": 0.114,
+        "nDCG": 0.7752,
+        "num_queries": 50
+      },
+      "hybrid_parallel": {
+        "MAP": 0.6733,
+        "Recall": 0.996,
+        "P@10": 0.136,
+        "nDCG": 0.7764,
+        "num_queries": 50
+      }
+    }
+  }
+}

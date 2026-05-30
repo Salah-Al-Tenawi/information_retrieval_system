@@ -1,0 +1,222 @@
+"""
+Retrieval-Augmented Generation (RAG) Service :8013
+
+Pipeline:
+  1. Retrieve top-k documents from the Retrieval service
+  2. Fetch snippets from the Indexing document store
+  3. Build a context prompt from the retrieved passages
+  4. Generate an answer using flan-t5-small (downloads ~300 MB on first use)
+     Falls back to extractive summarisation if transformers unavailable.
+
+Endpoints:
+  POST /rag/query   — full RAG pipeline (retrieve + generate)
+  POST /rag/context — retrieve context only (no generation)
+  GET  /rag/status  — model load status
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import httpx
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+app = FastAPI(title="RAG Service", version="1.0.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+RETRIEVAL_URL = os.getenv("RETRIEVAL_URL", "http://localhost:8003")
+INDEXING_URL  = os.getenv("INDEXING_URL",  "http://localhost:8002")
+
+_generator = None   # lazy-loaded transformers pipeline
+_generator_error: str | None = None
+
+
+# ── Generator (lazy) ─────────────────────────────────────────────────────────
+
+def _get_generator():
+    global _generator, _generator_error
+    if _generator is not None:
+        return _generator
+    if _generator_error:
+        return None
+    try:
+        from transformers import pipeline as hf_pipeline
+        _generator = hf_pipeline(
+            "text2text-generation",
+            model="google/flan-t5-small",
+            max_new_tokens=150,
+            do_sample=False,
+        )
+        return _generator
+    except Exception as exc:
+        _generator_error = str(exc)
+        return None
+
+
+def _extractive_answer(question: str, passages: list[str]) -> str:
+    """Fallback: return the most relevant sentence from passages."""
+    q_terms = set(question.lower().split())
+    best_sent = ""
+    best_score = -1
+    for passage in passages:
+        for sentence in passage.split(". "):
+            terms = set(sentence.lower().split())
+            score = len(q_terms & terms) / max(len(q_terms), 1)
+            if score > best_score:
+                best_score = score
+                best_sent = sentence
+    return best_sent.strip() or passages[0][:200] if passages else "No answer found."
+
+
+def _generate_answer(question: str, context: str) -> tuple[str, str]:
+    """Return (answer, method)."""
+    gen = _get_generator()
+    if gen is not None:
+        prompt = (
+            f"Answer the question based on the context below.\n\n"
+            f"Context: {context[:1000]}\n\n"
+            f"Question: {question}\n\nAnswer:"
+        )
+        out = gen(prompt, max_new_tokens=150)
+        return out[0]["generated_text"].strip(), "flan-t5-small"
+    # Fallback
+    answer = _extractive_answer(question, [context])
+    return answer, "extractive"
+
+
+# ── Pydantic models ──────────────────────────────────────────────────────────
+
+class RAGRequest(BaseModel):
+    query: str
+    dataset: str
+    model: str = "bm25"
+    top_k: int = 5
+    bm25_k1: float = 1.5
+    bm25_b: float = 0.75
+
+
+class ContextRequest(BaseModel):
+    query: str
+    dataset: str
+    model: str = "bm25"
+    top_k: int = 5
+
+
+# ── Helpers ──────────────────────────────────────────────────────────────────
+
+async def _retrieve(client: httpx.AsyncClient, req: RAGRequest) -> list[dict]:
+    resp = await client.post(
+        f"{RETRIEVAL_URL}/search",
+        json={
+            "query":   req.query,
+            "dataset": req.dataset,
+            "model":   req.model,
+            "top_k":   req.top_k,
+            "bm25_k1": req.bm25_k1,
+            "bm25_b":  req.bm25_b,
+        },
+        timeout=30.0,
+    )
+    if resp.status_code != 200:
+        raise HTTPException(502, f"Retrieval error: {resp.text}")
+    return resp.json().get("results", [])
+
+
+async def _fetch_snippets(client: httpx.AsyncClient,
+                          dataset: str, results: list[dict]) -> list[dict]:
+    doc_ids = [r["doc_id"] for r in results]
+    try:
+        resp = await client.post(
+            f"{INDEXING_URL}/documents/batch",
+            params={"dataset": dataset},
+            json=doc_ids,
+            timeout=10.0,
+        )
+        if resp.status_code == 200:
+            docs = {d["doc_id"]: d for d in resp.json()}
+            for r in results:
+                info = docs.get(r["doc_id"], {})
+                r["title"]   = info.get("title",   r["doc_id"])
+                r["snippet"] = info.get("snippet", "")
+    except Exception:
+        pass
+    return results
+
+
+# ── Endpoints ────────────────────────────────────────────────────────────────
+
+@app.get("/health")
+def health():
+    gen_status = "loaded" if _generator else ("error" if _generator_error else "not_loaded")
+    return {"status": "ok", "service": "rag", "generator": gen_status}
+
+
+@app.get("/rag/status")
+def rag_status():
+    if _generator:
+        return {"generator": "flan-t5-small", "status": "ready"}
+    if _generator_error:
+        return {"generator": "unavailable", "error": _generator_error,
+                "fallback": "extractive"}
+    return {"generator": "not_loaded_yet", "note": "loads on first /rag/query call"}
+
+
+@app.post("/rag/context")
+async def get_context(req: ContextRequest):
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        results = await _retrieve(
+            client,
+            RAGRequest(query=req.query, dataset=req.dataset,
+                       model=req.model, top_k=req.top_k),
+        )
+        results = await _fetch_snippets(client, req.dataset, results)
+
+    passages = [
+        f"[{r.get('title', r['doc_id'])}] {r.get('snippet', '')}"
+        for r in results if r.get("snippet")
+    ]
+    return {
+        "query": req.query,
+        "sources": results,
+        "context_passages": passages,
+        "num_passages": len(passages),
+    }
+
+
+@app.post("/rag/query")
+async def rag_query(req: RAGRequest):
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        results = await _retrieve(client, req)
+        results = await _fetch_snippets(client, req.dataset, results)
+
+    passages = [
+        f"[{r.get('title', r['doc_id'])}] {r.get('snippet', '')}"
+        for r in results if r.get("snippet")
+    ]
+
+    if not passages:
+        return {
+            "query": req.query,
+            "answer": "No relevant documents found.",
+            "sources": results,
+            "method": "none",
+        }
+
+    context = " ".join(passages)
+    answer, method = _generate_answer(req.query, context)
+
+    return {
+        "query": req.query,
+        "answer": answer,
+        "method": method,
+        "sources": results,
+        "num_sources": len(results),
+        "context_length": len(context),
+    }
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8013)
