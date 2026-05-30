@@ -23,3 +23,26 @@ class BERTRetriever(BaseRetriever):
             for r, i in enumerate(indices[0])
             if i != -1
         ]
+
+    def rerank(self, query: str, candidates: list[RetrievalResult],
+               top_k: int = 10) -> list[RetrievalResult]:
+        """Re-score a candidate list using BERT similarity (no FAISS search)."""
+        if not candidates:
+            return []
+        q_vec = self.encode(query)
+        # Build a map from doc_id to FAISS position
+        id_to_pos = {did: i for i, did in enumerate(self._doc_ids)}
+        scored = []
+        for cand in candidates:
+            pos = id_to_pos.get(cand.doc_id)
+            if pos is None:
+                continue
+            # Reconstruct vector from FAISS index
+            doc_vec = np.zeros((1, self._index.d), dtype=np.float32)
+            self._index.reconstruct(pos, doc_vec[0])
+            score = float(np.dot(q_vec, doc_vec[0]))
+            scored.append(RetrievalResult(doc_id=cand.doc_id, score=score, rank=0))
+        scored.sort(key=lambda x: x.score, reverse=True)
+        for i, r in enumerate(scored[:top_k]):
+            r.rank = i + 1
+        return scored[:top_k]

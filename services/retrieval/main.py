@@ -100,6 +100,28 @@ def _load_bert(base: Path, dataset: str) -> bool:
         return False
 
 
+def _load_word2vec(base: Path, dataset: str) -> bool:
+    try:
+        import numpy as np
+        from gensim.models import KeyedVectors
+        from retrievers.embedding.word2vec import Word2VecRetriever
+        kv_path   = base / "word2vec.kv"
+        vecs_path = base / "word2vec.vecs.npy"
+        ids_path  = base / "word2vec.ids.pkl"
+        if not (kv_path.exists() and vecs_path.exists() and ids_path.exists()):
+            logger.info(f"[{dataset}] Word2Vec files not found — run build_word2vec.py first.")
+            return False
+        wv   = KeyedVectors.load(str(kv_path))
+        vecs = np.load(str(vecs_path))
+        with open(ids_path, "rb") as f:
+            ids = pickle.load(f)
+        _retrievers[dataset]["word2vec"] = Word2VecRetriever(wv, vecs, ids)
+        return True
+    except Exception as e:
+        logger.warning(f"[{dataset}] Word2Vec load failed: {e}")
+        return False
+
+
 def _build_hybrids(dataset: str) -> list[str]:
     from retrievers.hybrid.serial import HybridSerialRetriever
     from retrievers.hybrid.parallel import HybridParallelRetriever
@@ -141,7 +163,8 @@ def load_dataset(dataset: str):
     _retrievers[dataset] = {}
     loaded, skipped = [], []
 
-    for name, loader in [("tfidf", _load_tfidf), ("bm25", _load_bm25), ("bert", _load_bert)]:
+    for name, loader in [("tfidf", _load_tfidf), ("bm25", _load_bm25),
+                         ("bert", _load_bert), ("word2vec", _load_word2vec)]:
         if loader(base, dataset):
             loaded.append(name)
         else:
