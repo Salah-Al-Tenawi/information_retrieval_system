@@ -40,4 +40,6 @@ export const api = {
 
   clusterResults: (doc_ids, dataset, max_clusters = 6) =>
     post("/cluster/results", { doc_ids, dataset, max_clusters }),
+
+  evaluationReport: () => get("/evaluate/report"),
 };

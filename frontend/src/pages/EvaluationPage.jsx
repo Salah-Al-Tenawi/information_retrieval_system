@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, RadarChart, Radar, PolarGrid, PolarAngleAxis,
@@ -59,10 +59,53 @@ function MetricSummaryCard({ label, value, bestModel, color }) {
   );
 }
 
+const MODEL_LABEL = {
+  tfidf: "TF-IDF", bm25: "BM25", bert: "BERT",
+  hybrid_serial: "Serial", hybrid_parallel: "Parallel",
+};
+
+function realToChartRow(model, metrics) {
+  return {
+    model: MODEL_LABEL[model] || model,
+    MAP:    metrics.MAP    || 0,
+    Recall: metrics.Recall || 0,
+    "P@10": metrics["P@10"] || 0,
+    nDCG:   metrics.nDCG   || 0,
+  };
+}
+
 export default function EvaluationPage() {
-  const [dataset, setDataset] = useState("robust04");
+  const [dataset, setDataset]         = useState("quora");
   const [activeMetric, setActiveMetric] = useState("MAP");
-  const data = SAMPLE[dataset] || [];
+  const [realReport, setRealReport]   = useState(null);
+  const [isReal, setIsReal]           = useState(false);
+
+  // Try to load real evaluation report from API
+  useEffect(() => {
+    import("../api").then(({ api }) => {
+      api.evaluationReport()
+        .then(rep => {
+          if (rep.available && rep.results && Object.keys(rep.results).length > 0) {
+            setRealReport(rep.results);
+            setIsReal(true);
+            // Auto-select first available dataset
+            const firstDs = Object.keys(rep.results)[0];
+            if (firstDs) setDataset(firstDs);
+          }
+        })
+        .catch(() => {});
+    });
+  }, []);
+
+  // Build chart data: real if available, otherwise sample
+  const data = (() => {
+    if (isReal && realReport?.[dataset]) {
+      return Object.entries(realReport[dataset]).map(([model, metrics]) =>
+        realToChartRow(model, metrics)
+      );
+    }
+    return SAMPLE[dataset] || [];
+  })();
 
   const bestPerMetric = METRICS.reduce((acc, m) => {
     const best = [...data].sort((a, b) => b[m] - a[m])[0];
@@ -80,16 +123,37 @@ export default function EvaluationPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Evaluation Report</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-xl font-bold text-gray-900">Evaluation Report</h1>
+            {isReal ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-green-100
+                               text-green-700 rounded-full text-xs font-semibold">
+                <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
+                Real Data
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-100
+                               text-amber-700 rounded-full text-xs font-semibold">
+                Illustrative — run evaluation script for real metrics
+              </span>
+            )}
+          </div>
           <p className="text-sm text-gray-500 mt-0.5">
-            IR metrics comparison — MAP, Recall, P@10, nDCG
+            IR metrics — MAP · Recall · P@10 · nDCG
           </p>
         </div>
         <select value={dataset} onChange={e => setDataset(e.target.value)}
           className="border-2 border-gray-200 rounded-lg px-3 py-2 text-sm
                      focus:outline-none focus:border-blue-500 bg-white font-medium">
-          <option value="fever">BEIR FEVER (5.4M docs)</option>
-          <option value="quora">BEIR Quora (522K docs)</option>
+          {isReal
+            ? Object.keys(realReport || {}).map(ds => (
+                <option key={ds} value={ds}>{ds} ✓</option>
+              ))
+            : <>
+                <option value="fever">BEIR FEVER (5.4M docs)</option>
+                <option value="quora">BEIR Quora (522K docs)</option>
+              </>
+          }
         </select>
       </div>
 
