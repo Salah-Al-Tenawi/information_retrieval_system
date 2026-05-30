@@ -45,6 +45,11 @@ class AddDocumentRequest(BaseModel):
     title: str = ""
 
 
+class BulkAddRequest(BaseModel):
+    dataset: str
+    docs: list[dict]   # each: {doc_id, text, raw_text, title}
+
+
 class BuildRequest(BaseModel):
     dataset: str
 
@@ -82,9 +87,23 @@ def add_document(req: AddDocumentRequest):
     indexes["inverted"].add(req.doc_id, req.text)
     indexes["tfidf"].add(req.doc_id, req.text)
     indexes["bm25"].add(req.doc_id, req.text)
-    # Store original text for display
     indexes["store"].add(req.doc_id, req.raw_text or req.text, req.title)
     return {"status": "added", "doc_id": req.doc_id}
+
+
+@app.post("/add/batch")
+def add_batch(req: BulkAddRequest):
+    indexes = _get_or_create(req.dataset)
+    for doc in req.docs:
+        doc_id   = doc["doc_id"]
+        text     = doc["text"]
+        raw_text = doc.get("raw_text", text)
+        title    = doc.get("title", "")
+        indexes["inverted"].add(doc_id, text)
+        indexes["tfidf"].add(doc_id, text)
+        indexes["bm25"].add(doc_id, text)
+        indexes["store"].add(doc_id, raw_text, title)
+    return {"status": "added", "count": len(req.docs)}
 
 
 @app.post("/build")
