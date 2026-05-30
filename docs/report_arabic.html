@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8"/>
+<title>تقرير نظام استرجاع المعلومات 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+    font-size: 14pt;
+    line-height: 1.9;
+    color: #1a1a2e;
+    background: #fff;
+    direction: rtl;
+    padding: 40px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    border-bottom: 3px solid #1e3a8a;
+    padding-bottom: 10px;
+    margin: 30px 0 16px;
+  }
+  h2 {
+    font-size: 17pt;
+    font-weight: 700;
+    color: #1d4ed8;
+    border-right: 5px solid #1d4ed8;
+    padding-right: 12px;
+    margin: 28px 0 12px;
+  }
+  h3 {
+    font-size: 14pt;
+    font-weight: 700;
+    color: #1e40af;
+    margin: 20px 0 8px;
+  }
+  h4 {
+    font-size: 13pt;
+    font-weight: 600;
+    color: #374151;
+    margin: 16px 0 6px;
+  }
+
+  p { margin: 8px 0; text-align: justify; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 12pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #1e3a8a;
+    color: white;
+    padding: 10px 14px;
+    text-align: right;
+    font-weight: 600;
+  }
+  td {
+    padding: 9px 14px;
+    border: 1px solid #d1d5db;
+    text-align: right;
+  }
+  tr:nth-child(even) td { background: #f0f4ff; }
+  tr:hover td { background: #dbeafe; }
+
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 11pt;
+    direction: ltr;
+    text-align: left;
+    overflow-x: auto;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  code {
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 12pt;
+  }
+  pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+  }
+
+  ul, ol {
+    padding-right: 24px;
+    margin: 8px 0;
+  }
+  li { margin: 4px 0; }
+
+  blockquote {
+    background: #fff7ed;
+    border-right: 4px solid #f59e0b;
+    padding: 10px 16px;
+    margin: 12px 0;
+    border-radius: 0 8px 8px 0;
+    color: #92400e;
+  }
+
+  hr {
+    border: none;
+    border-top: 2px solid #e5e7eb;
+    margin: 28px 0;
+  }
+
+  strong { color: #1e3a8a; }
+
+  .page-cover {
+    text-align: center;
+    padding: 60px 0 40px;
+    border-bottom: 3px double #1e3a8a;
+    margin-bottom: 40px;
+  }
+  .page-cover h1 {
+    font-size: 26pt;
+    border: none;
+  }
+  .page-cover .subtitle {
+    font-size: 16pt;
+    color: #374151;
+    margin: 10px 0;
+  }
+  .page-cover .meta {
+    font-size: 12pt;
+    color: #6b7280;
+    margin-top: 20px;
+    line-height: 2;
+  }
+
+  @media print {
+    body { padding: 20px 30px; font-size: 12pt; }
+    h1 { font-size: 18pt; }
+    h2 { font-size: 14pt; }
+    pre { font-size: 9pt; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cover page -->
+<div class="page-cover">
+  <h1>نظام استرجاع المعلومات</h1>
+  <div class="subtitle">Information Retrieval System — 2026</div>
+  <div class="subtitle">تقرير المشروع التقني</div>
+  <div class="meta">
+    المشرف النظري: د. أبو صندوق<br>
+    المشرف العملي: د. مروة · د. الميالي<br>
+    تاريخ التسليم: 7 / 3 / 2026
+  </div>
+</div>
+
+<!-- Report body -->
+<h1>تقرير مشروع نظام استرجاع المعلومات</h1>
+<h2>Information Retrieval System 2026</h2>
+<br>
+<hr>
+<br>
+<p><strong>الجامعة:</strong> [اسم الجامعة]  </p>
+<p><strong>المادة:</strong> استرجاع المعلومات — Information Retrieval  </p>
+<p><strong>المشرف النظري:</strong> د. أبو صندوق  </p>
+<p><strong>المشرف العملي:</strong> د. مروة · د. الميالي  </p>
+<p><strong>تاريخ التسليم:</strong> 7 / 3 / 2026  </p>
+<br>
+<hr>
+<br>
+<h2>أعضاء الفريق وتوزيع العمل</h2>
+<br>
+<tr><th>العضو</th><th>المهمة</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td>العضو 1</td><td>تحميل البيانات · خدمة المعالجة المسبقة (:8001)</td></tr>
+<tr><td>العضو 2</td><td>خدمة الفهرسة (:8002)</td></tr>
+<tr><td>العضو 3</td><td>نماذج الاسترجاع المتفرقة — TF-IDF · BM25 (:8003)</td></tr>
+<tr><td>العضو 4</td><td>نماذج الاسترجاع الكثيفة — BERT · Word2Vec · Hybrid (:8003)</td></tr>
+<tr><td>العضو 5</td><td>بوابة الـ API · خدمة التقييم (:8000, :8004)</td></tr>
+<tr><td>العضو 6</td><td>تحسين الاستفسارات · واجهة المستخدم (:8005, :5173)</td></tr>
+<tr><td>العضو 7</td><td>الميزات الإضافية (:8007–:8014)</td></tr>
+</tbody></table>
+<br>
+<hr>
+<br>
+<h2>الفهرس</h2>
+<br>
+<ol>
+<li>المقدمة</li>
+<li>وصف مجموعات البيانات</li>
+<li>المعالجة المسبقة للبيانات</li>
+<li>الفهرسة</li>
+<li>معالجة الاستفسارات</li>
+<li>تحسين الاستفسارات</li>
+<li>نماذج الاسترجاع والمطابقة</li>
+<li>معمارية النظام الموجهة نحو الخدمات (SOA)</li>
+<li>تقييم النظام</li>
+<li>الميزات الإضافية</li>
+<li>واجهة المستخدم</li>
+<li>الاستنتاجات</li>
+<li>المراجع</li>
+</ol>
+<br>
+<hr>
+<br>
+<h2>1. المقدمة</h2>
+<br>
+<p>يهدف هذا المشروع إلى بناء نظام متكامل لاسترجاع المعلومات (Information Retrieval System) قادر على معالجة استفسارات المستخدمين باللغة الطبيعية واسترجاع الوثائق ذات الصلة من مجموعتَي بيانات ضخمتين تضمان أكثر من 770,000 وثيقة.</p>
+<br>
+<p>يُطبَّق النظام باستخدام <strong>معمارية الخدمات (SOA — Service-Oriented Architecture)</strong> حيث يُقسَّم إلى 14 خدمة مستقلة تتواصل عبر واجهات HTTP REST، مما يضمن قابلية التوسع والصيانة وإعادة الاستخدام.</p>
+<br>
+<p>تدعم الأنظمة المُطوَّرة طيفاً واسعاً من تقنيات الاسترجاع، بدءاً من النماذج التقليدية مثل TF-IDF وBM25، مروراً بنماذج التضمين الكثيف (BERT · Word2Vec)، وصولاً إلى النماذج الهجينة والميزات المتقدمة كالاسترجاع المعزز بالتوليد (RAG) والعوامل الذكية (Agents).</p>
+<br>
+<hr>
+<br>
+<h2>2. وصف مجموعات البيانات</h2>
+<br>
+<h3>2.1 مجموعة بيانات Quora (قاعدة البيانات الأولى)</h3>
+<br>
+<tr><th>الخاصية</th><th>القيمة</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td><strong>المصدر</strong></td><td>BEIR Benchmark — ir-datasets</td></tr>
+<tr><td><strong>عدد الوثائق</strong></td><td>522,931 وثيقة</td></tr>
+<tr><td><strong>عدد الاستفسارات</strong></td><td>10,000 استفسار</td></tr>
+<tr><td><strong>نوع المحتوى</strong></td><td>أسئلة وأجوبة من منصة Quora</td></tr>
+<tr><td><strong>صيغة الـ qrels</strong></td><td>أزواج (query_id, doc_id, relevance)</td></tr>
+<tr><td><strong>نوع الصلة</strong></td><td>ثنائي (0 = غير ذي صلة، 1 = ذو صلة)</td></tr>
+</tbody></table>
+<br>
+<p><strong>سبب الاختيار:</strong> تحتوي على استفسارات طبيعية باللغة الإنجليزية تُمثّل نمط استخدام حقيقي، وتوفر qrels كاملة تُمكّن من حساب مقاييس التقييم بدقة.</p>
+<br>
+<h3>2.2 مجموعة بيانات FEVER (قاعدة البيانات الثانية)</h3>
+<br>
+<tr><th>الخاصية</th><th>القيمة</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td><strong>المصدر</strong></td><td>BEIR Benchmark — ir-datasets</td></tr>
+<tr><td><strong>عدد الوثائق</strong></td><td>250,000+ وثيقة</td></tr>
+<tr><td><strong>عدد الاستفسارات</strong></td><td>6,666 استفسار</td></tr>
+<tr><td><strong>نوع المحتوى</strong></td><td>ادعاءات للتحقق من الوقائع (Fact Verification)</td></tr>
+<tr><td><strong>نوع الصلة</strong></td><td>ثنائي (0/1)</td></tr>
+</tbody></table>
+<br>
+<p><strong>سبب الاختيار:</strong> تختلف طبيعتها عن Quora — الاستفسارات ادعاءات وليست أسئلة، مما يُظهر قدرة النظام على التعامل مع أنماط استفسار متنوعة.</p>
+<br>
+<blockquote>⚠️ <strong>ملاحظة:</strong> مجموعة بيانات Antique مُستبعدة بموجب متطلبات المشروع.</blockquote>
+<br>
+<hr>
+<br>
+<h2>3. المعالجة المسبقة للبيانات</h2>
+<br>
+<h3>3.1 خدمة المعالجة المسبقة (:8001)</h3>
+<br>
+<p>تُعالَج جميع الوثائق والاستفسارات عبر pipeline موحَّد يضمن التوافق بين تمثيل الوثائق وتمثيل الاستفسارات.</p>
+<br>
+<h3>3.2 خطوات المعالجة</h3>
+<br>
+<pre><code>
+النص الخام
+    │
+    ▼
+[1] التطبيع (Normalization)
+    - تحويل إلى أحرف صغيرة (lowercase)
+    - إزالة علامات الترقيم والأرقام
+    - معالجة المسافات الزائدة
+    │
+    ▼
+[2] إزالة كلمات التوقف (Stopword Removal)
+    - قائمة NLTK الإنجليزية (179 كلمة)
+    - كلمات شائعة لا تُضيف معنى (the, is, at, ...)
+    │
+    ▼
+[3] التجذير / الاشتقاق (Stemming)
+    - خوارزمية Porter Stemmer (الافتراضية)
+    - أو Snowball Stemmer (أكثر دقة)
+    - مثال: running → run, studies → studi
+    │
+    ▼
+[4] الإرجاع إلى الجذر (Lemmatization) — اختياري
+    - يستخدم نموذج spaCy (en_core_web_sm)
+    - مثال: better → good, running → run
+    - أكثر دقة من الـ Stemming لكنه أبطأ
+    │
+    ▼
+النص المُعالَج الجاهز للفهرسة
+</code></pre>
+<br>
+<h3>3.3 مثال تطبيقي</h3>
+<br>
+<tr><th>المرحلة</th><th>النص</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td>النص الأصلي</td><td>"The running dogs are faster than walking cats!"</td></tr>
+<tr><td>بعد التطبيع</td><td>"the running dogs are faster than walking cats"</td></tr>
+<tr><td>بعد إزالة Stop Words</td><td>"running dogs faster walking cats"</td></tr>
+<tr><td>بعد الـ Stemming</td><td>"run dog faster walk cat"</td></tr>
+<tr><td>بعد الـ Lemmatization</td><td>"run dog fast walk cat"</td></tr>
+</tbody></table>
+<br>
+<hr>
+<br>
+<h2>4. الفهرسة</h2>
+<br>
+<h3>4.1 خدمة الفهرسة (:8002)</h3>
+<br>
+<p>تبني خدمة الفهرسة وتُخزّن أربعة أنواع من الفهارس لكل مجموعة بيانات، إضافةً إلى مخزن الوثائق.</p>
+<br>
+<h3>4.2 أنواع الفهارس المبنية</h3>
+<br>
+<h4>أ) الفهرس المقلوب (Inverted Index)</h4>
+<br>
+<p>يُعدّ الفهرس المقلوب البنية الأساسية لأنظمة استرجاع المعلومات. يُربط كل مصطلح بقائمة الوثائق التي يظهر فيها مع تكراره.</p>
+<br>
+<pre><code>
+مثال:
+"retrieval" → [(doc_1, tf=3), (doc_5, tf=1), (doc_12, tf=2)]
+"information" → [(doc_1, tf=2), (doc_3, tf=4), (doc_7, tf=1)]
+</code></pre>
+<br>
+<p><strong>الحجم التقديري:</strong> يُخزَّن على القرص كـ <code>inverted.pkl</code></p>
+<br>
+<h4>ب) مصفوفة TF-IDF (TF-IDF Matrix)</h4>
+<br>
+<p>تُمثّل كل وثيقة كمتجه في فضاء المصطلحات باستخدام أوزان TF-IDF:</p>
+<br>
+<p>$$TF\text{-}IDF(t, d) = TF(t,d) \times \log\frac{N}{df(t)}$$</p>
+<br>
+<ul>
+<li><strong>TF(t,d):</strong> تكرار المصطلح t في الوثيقة d</li>
+<li><strong>N:</strong> إجمالي عدد الوثائق</li>
+<li><strong>df(t):</strong> عدد الوثائق التي تحتوي المصطلح t</li>
+</ul>
+<br>
+<p><strong>التنفيذ:</strong> <code>sklearn.feature_extraction.text.TfidfVectorizer</code>  </p>
+<p><strong>التخزين:</strong> <code>tfidf.matrix.npz</code> (مصفوفة متفرقة) + <code>tfidf.meta.pkl</code></p>
+<br>
+<h4>ج) فهرس BM25</h4>
+<br>
+<p>يُخزَّن النموذج المُدرَّب كاملاً لاسترجاع سريع:</p>
+<br>
+<p><strong>المعادلة:</strong></p>
+<tr><th>$$BM25(q,d) = \sum_{t \in q} IDF(t) \cdot \frac{TF(t,d) \cdot (k_1+1)}{TF(t,d) + k_1 \cdot (1 - b + b \cdot \frac{</th><th>d</th><th>}{avgdl})}$$</th></tr>
+<br>
+<p><strong>القيم الافتراضية:</strong> k₁ = 1.5، b = 0.75  </p>
+<p><strong>التخزين:</strong> <code>bm25.pkl</code></p>
+<br>
+<h4>د) فهرس المتجهات (FAISS)</h4>
+<br>
+<p>يُخزّن تضمينات الجمل (Sentence Embeddings) في قاعدة بيانات متجهية سريعة للبحث التقريبي:</p>
+<br>
+<ul>
+<li><strong>النموذج المستخدم:</strong> <code>sentence-transformers/all-MiniLM-L6-v2</code> (384 بُعد)</li>
+<li><strong>نوع الفهرس:</strong> <code>IndexFlatIP</code> (Inner Product — Cosine Similarity)</li>
+<li><strong>التخزين:</strong> ملف <code>.faiss</code></li>
+</ul>
+<br>
+<h4>هـ) مخزن الوثائق (Document Store)</h4>
+<br>
+<p>يُخزّن عنوان وملخص كل وثيقة للعرض السريع في الواجهة دون الحاجة لإعادة القراءة من المصدر.</p>
+<br>
+<hr>
+<br>
+<h2>5. معالجة الاستفسارات</h2>
+<br>
+<h3>5.1 مبدأ التوافق</h3>
+<br>
+<p>يُعالَج الاستفسار بـ <strong>نفس pipeline</strong> المستخدم في معالجة الوثائق أثناء الفهرسة، مما يضمن التوافق التام في الفضاء التمثيلي.</p>
+<br>
+<pre><code>
+استفسار المستخدم: "What causes climate change?"
+         │
+         ▼ نفس pipeline الوثائق
+"cause climat chang"  ← بعد المعالجة
+         │
+         ▼ تمثيل المتجه بنفس طريقة الوثائق
+يُطابَق مع الوثائق المُفهرَسة
+</code></pre>
+<br>
+<h3>5.2 تنفيذ التوافق التمثيلي</h3>
+<br>
+<tr><th>نموذج الاسترجاع</th><th>تمثيل الاستفسار</th><th>تمثيل الوثيقة</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td>TF-IDF + VSM</td><td>متجه TF-IDF</td><td>متجه TF-IDF</td></tr>
+<tr><td>BM25</td><td>tokens نصية</td><td>tokens مُفهرسة</td></tr>
+<tr><td>BERT</td><td>تضمين Sentence-BERT</td><td>تضمين Sentence-BERT</td></tr>
+<tr><td>Word2Vec</td><td>متوسط متجهات الكلمات</td><td>متوسط متجهات الكلمات</td></tr>
+</tbody></table>
+<br>
+<hr>
+<br>
+<h2>6. تحسين الاستفسارات</h2>
+<br>
+<h3>6.1 خدمة تحسين الاستفسارات (:8005)</h3>
+<br>
+<p>توفر ثلاث آليات لتحسين جودة الاستفسار وزيادة دقة النتائج.</p>
+<br>
+<h3>6.2 تصحيح الأخطاء الإملائية (Spell Correction)</h3>
+<br>
+<p>يستخدم مكتبة <code>pyspellchecker</code> لاكتشاف وتصحيح الأخطاء الإملائية في الاستفسار.</p>
+<br>
+<p><strong>مثال:</strong></p>
+<pre><code>
+الإدخال:  "infomation retrievl systm"
+الإخراج: "information retrieval system"
+المُصحَّح: ["infomation", "retrievl", "systm"]
+</code></pre>
+<br>
+<h3>6.3 توسيع المرادفات (Synonym Expansion)</h3>
+<br>
+<p>يستخدم قاموس WordNet من مكتبة NLTK لإضافة مرادفات المصطلحات وتوسيع نطاق الاسترجاع.</p>
+<br>
+<p><strong>مثال:</strong></p>
+<pre><code>
+الاستفسار الأصلي: "fast computer"
+بعد التوسيع:  "fast quick rapid computer machine processor"
+</code></pre>
+<br>
+<h3>6.4 اقتراح الاستفسارات (Query Suggestions)</h3>
+<br>
+<p>يحتفظ النظام بسجل الاستفسارات السابقة ويقترح استفسارات مشابهة عند بدء الكتابة (Autocomplete).</p>
+<br>
+<hr>
+<br>
+<h2>7. نماذج الاسترجاع والمطابقة</h2>
+<br>
+<h3>7.1 خدمة الاسترجاع (:8003)</h3>
+<br>
+<p>تُوفّر الخدمة ستة نماذج للاسترجاع:</p>
+<br>
+<h3>7.2 نموذج فضاء المتجهات مع TF-IDF (VSM)</h3>
+<br>
+<p><strong>المبدأ:</strong> يُمثَّل كل من الاستفسار والوثائق كمتجهات في فضاء المصطلحات، وتُقاس الصلة بـ Cosine Similarity.</p>
+<br>
+<tr><th>$$\cos(\theta) = \frac{\vec{q} \cdot \vec{d}}{</th><th>\vec{q}</th><th>\cdot</th><th>\vec{d}</th><th>}$$</th></tr>
+<br>
+<p><strong>المزايا:</strong> سرعة عالية، بساطة التنفيذ  </p>
+<p><strong>العيوب:</strong> لا يُراعي ترتيب الكلمات أو السياق</p>
+<br>
+<h3>7.3 نموذج BM25</h3>
+<br>
+<p><strong>المبدأ:</strong> تحسين على نموذج TF الكلاسيكي مع ضبط تشبع المصطلح وتطبيع طول الوثيقة.</p>
+<br>
+<p><strong>المعاملات القابلة للضبط من واجهة المستخدم:</strong></p>
+<ul>
+<li><strong>k₁</strong> (0.5 — 3.0): يتحكم في تشبع تكرار المصطلح</li>
+</ul>
+<p>  - قيمة منخفضة: التكرار المرتفع لا يُعطي ميزة كبيرة</p>
+<p>  - قيمة مرتفعة: التكرار المرتفع يزيد الدرجة بشكل أكبر</p>
+<ul>
+<li><strong>b</strong> (0 — 1.0): يتحكم في تطبيع طول الوثيقة</li>
+</ul>
+<p>  - b = 0: لا تطبيع (طول الوثيقة لا يؤثر)</p>
+<p>  - b = 1: تطبيع كامل (تُفضَّل الوثائق القصيرة)</p>
+<br>
+<h3>7.4 تضمينات BERT (Dense Retrieval)</h3>
+<br>
+<p><strong>المبدأ:</strong> تُحوَّل الوثائق والاستفسارات إلى متجهات كثيفة (Dense Vectors) باستخدام نموذج Sentence-BERT، ثم يُبحث عن أقرب الجيران بـ FAISS.</p>
+<br>
+<p><strong>النموذج:</strong> <code>sentence-transformers/all-MiniLM-L6-v2</code>  </p>
+<p><strong>الأبعاد:</strong> 384  </p>
+<p><strong>طريقة التشابه:</strong> Cosine Similarity عبر Inner Product  </p>
+<br>
+<p><strong>المزايا:</strong> يفهم المعنى الدلالي والسياق  </p>
+<p><strong>العيوب:</strong> أبطأ، يحتاج بناء FAISS index مسبقاً</p>
+<br>
+<h3>7.5 تضمينات Word2Vec</h3>
+<br>
+<p><strong>المبدأ:</strong> يُمثَّل كل استفسار ووثيقة كمتوسط متجهات الكلمات المُدرَّبة بـ Word2Vec (gensim).</p>
+<br>
+<tr><th>$$\vec{d} = \frac{1}{</th><th>d</th><th>} \sum_{w \in d} \vec{w}$$</th></tr>
+<br>
+<h3>7.6 النموذج الهجين التسلسلي (Hybrid Serial)</h3>
+<br>
+<p><strong>المبدأ:</strong> يعمل على مرحلتين:</p>
+<ol>
+<li><strong>المرحلة 1 — Recall عالي:</strong> يسترجع BM25 أفضل N مرشح (N = 100)</li>
+<li><strong>المرحلة 2 — Precision عالي:</strong> يُعيد BERT ترتيب المرشحين بناءً على التشابه الدلالي</li>
+</ol>
+<br>
+<pre><code>
+BM25(q) → top-100 candidates
+              │
+              ▼
+         BERT re-rank
+              │
+              ▼
+         top-K results
+</code></pre>
+<br>
+<p><strong>الفائدة:</strong> يجمع سرعة BM25 مع دقة BERT</p>
+<br>
+<h3>7.7 النموذج الهجين المتوازي (Hybrid Parallel — RRF)</h3>
+<br>
+<p><strong>المبدأ:</strong> يُشغِّل ثلاثة نماذج بالتوازي ويدمج نتائجها باستخدام <strong>Reciprocal Rank Fusion (RRF)</strong>.</p>
+<br>
+<p>$$RRF(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$</p>
+<br>
+<p>حيث k = 60 (ثابت يُخفّف من تأثير المراتب العليا)</p>
+<br>
+<p><strong>النماذج المستخدمة:</strong> TF-IDF + BM25 + BERT  </p>
+<p><strong>الفائدة:</strong> يُقلّل من مخاطر فشل نموذج واحد ويجمع نقاط قوة النماذج الثلاثة</p>
+<br>
+<hr>
+<br>
+<h2>8. معمارية النظام الموجهة نحو الخدمات (SOA)</h2>
+<br>
+<h3>8.1 مبدأ SOA المُطبَّق</h3>
+<br>
+<p>صُمِّم النظام وفق مبادئ SOA الكاملة:</p>
+<br>
+<tr><th>المبدأ</th><th>التطبيق في النظام</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td><strong>الاستقلالية (Loose Coupling)</strong></td><td>كل خدمة تعمل على منفذ مستقل ولا تشارك كوداً في وقت التشغيل</td></tr>
+<tr><td><strong>مسؤولية واحدة (Single Responsibility)</strong></td><td>Indexing ≠ Retrieval ≠ Ranking — كل خدمة تملك domain واحداً</td></tr>
+<tr><td><strong>قابلية الاختبار المستقل</strong></td><td>كل خدمة تملك <code>/health</code> endpoint ويمكن تشغيلها منفردةً</td></tr>
+<tr><td><strong>قابلية التوسع (Scalability)</strong></td><td>يمكن تشغيل نسخ متعددة من أي خدمة خلف Load Balancer</td></tr>
+<tr><td><strong>إعادة الاستخدام (Reusability)</strong></td><td>Preprocessing و Indexing تُستدعيان من RAG و Agents و Crawling</td></tr>
+<tr><td><strong>التواصل عبر معيار مفتوح</strong></td><td>HTTP REST + JSON بين جميع الخدمات</td></tr>
+</tbody></table>
+<br>
+<h3>8.2 قائمة الخدمات الكاملة</h3>
+<br>
+<tr><th>الخدمة</th><th>المنفذ</th><th>المسؤولية</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td>API Gateway</td><td>8000</td><td>بوابة مركزية — يوجّه جميع الطلبات، يُنسّق الاتصالات بين الخدمات</td></tr>
+<tr><td>Preprocessing</td><td>8001</td><td>معالجة نصية: تطبيع، إزالة Stop Words، Stem، Lemmatize</td></tr>
+<tr><td>Indexing</td><td>8002</td><td>بناء وخدمة الفهارس + مخزن الوثائق</td></tr>
+<tr><td>Retrieval</td><td>8003</td><td>جميع نماذج الاسترجاع (6 نماذج)</td></tr>
+<tr><td>Ranking & Eval</td><td>8004</td><td>حساب MAP، Recall، P@10، nDCG</td></tr>
+<tr><td>Query Refinement</td><td>8005</td><td>تحسين الاستفسارات (Spell + Synonyms + Suggestions)</td></tr>
+<tr><td>Clustering</td><td>8006</td><td>تجميع نتائج البحث بـ K-Means</td></tr>
+<tr><td>Multilingual</td><td>8007</td><td>استرجاع متعدد اللغات (50+ لغة)</td></tr>
+<tr><td>Topic Detection</td><td>8008</td><td>اكتشاف المواضيع بـ LDA</td></tr>
+<tr><td>Personalization</td><td>8009</td><td>تخصيص النتائج بناءً على ملف المستخدم</td></tr>
+<tr><td>LTR</td><td>8010</td><td>التعلم للترتيب بـ GradientBoosting</td></tr>
+<tr><td>Crawling</td><td>8011</td><td>زاحف ويب غير متزامن + فهرسة تلقائية</td></tr>
+<tr><td>Distributed IR</td><td>8012</td><td>استرجاع موزع على شظايا متعددة</td></tr>
+<tr><td>RAG</td><td>8013</td><td>الاسترجاع المعزز بالتوليد (flan-t5-small)</td></tr>
+<tr><td>Agents</td><td>8014</td><td>عوامل البحث الذكي المستقل</td></tr>
+</tbody></table>
+<br>
+<h3>8.3 تدفق طلب البحث الاعتيادي</h3>
+<br>
+<pre><code>
+المستخدم يكتب استفساراً
+         │
+         ▼
+   الواجهة (Frontend :5173)
+         │  POST /search/  {query, dataset, model}
+         ▼
+   بوابة الـ API (:8000)
+         │
+         ├──► [1] Query Refinement (:8005)
+         │         تصحيح إملائي + توسيع مرادفات (اختياري)
+         │
+         ├──► [2] Preprocessing (:8001)
+         │         تطبيع + Stemming للاستفسار
+         │
+         ├──► [3] Retrieval (:8003)
+         │         ترتيب أفضل K وثيقة
+         │
+         └──► [4] Indexing (:8002)
+                   جلب العنوان + المقتطف لكل نتيجة
+         │
+         ▼
+   البوابة تجمع الاستجابة
+         │
+         ▼
+   الواجهة تعرض النتائج
+</code></pre>
+<br>
+<hr>
+<br>
+<h2>9. تقييم النظام</h2>
+<br>
+<h3>9.1 منهجية التقييم</h3>
+<br>
+<p>يُقيَّم النظام باستخدام مجموعات الاختبار الرسمية (qrels) من مجموعة BEIR على مجموعة بيانات Quora.</p>
+<br>
+<p><strong>عدد الاستفسارات المُقيَّمة:</strong> 50 استفساراً  </p>
+<p><strong>المجموعة:</strong> Quora (522K وثيقة)</p>
+<br>
+<h3>9.2 مقاييس التقييم المستخدمة</h3>
+<br>
+<h4>أ) متوسط الدقة الوسطي (MAP — Mean Average Precision)</h4>
+<br>
+<tr><th>$$MAP = \frac{1}{</th><th>Q</th><th>} \sum_{q \in Q} \frac{1}{R_q} \sum_{k=1}^{n} P(k) \cdot rel(k)$$</th></tr>
+<br>
+<p>يقيس جودة الترتيب الكاملة — يُعاقَب على وضع وثيقة غير ذات صلة في مرتبة مرتفعة.</p>
+<br>
+<h4>ب) الاستدعاء (Recall)</h4>
+<br>
+<tr><th>$$Recall = \frac{</th><th>\text{ذات صلة مسترجعة}</th><th>}{</th><th>\text{كل ذات صلة}</th><th>}$$</th></tr>
+<br>
+<p>يقيس نسبة الوثائق ذات الصلة التي تم استرجاعها من إجمالي الوثائق ذات الصلة الموجودة.</p>
+<br>
+<h4>ج) الدقة عند المرتبة 10 (P@10 — Precision at 10)</h4>
+<br>
+<tr><th>$$P@10 = \frac{</th><th>\text{ذات صلة في أول 10 نتائج}</th><th>}{10}$$</th></tr>
+<br>
+<p>يقيس جودة أول 10 نتائج يراها المستخدم — الأهم من الناحية العملية.</p>
+<br>
+<h4>د) المكسب التراكمي المُخفَّض الموحَّد (nDCG)</h4>
+<br>
+<p>$$nDCG = \frac{DCG}{IDCG}, \quad DCG = \sum_{i=1}^{n} \frac{rel_i}{\log_2(i+1)}$$</p>
+<br>
+<p>يُراعي موقع الوثيقة ذات الصلة — كلما كانت في مرتبة أعلى كلما كان النظام أفضل.</p>
+<br>
+<h3>9.3 نتائج التقييم — مجموعة Quora</h3>
+<br>
+<tr><th>النموذج</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td><strong>TF-IDF (VSM)</strong></td><td>0.6604</td><td>0.9960</td><td>0.118</td><td>0.7833</td></tr>
+<tr><td><strong>BM25</strong></td><td>0.6728</td><td>0.9949</td><td>0.114</td><td>0.7849</td></tr>
+<tr><td><strong>Hybrid Serial</strong></td><td>0.6711</td><td>0.9471</td><td>0.114</td><td>0.7752</td></tr>
+<tr><td><strong>Hybrid Parallel (RRF)</strong></td><td><strong>0.6733</strong></td><td><strong>0.9960</strong></td><td><strong>0.136</strong></td><td>0.7764</td></tr>
+</tbody></table>
+<br>
+<h3>9.4 تحليل النتائج</h3>
+<br>
+<p><strong>أفضل MAP:</strong> Hybrid Parallel بـ 0.6733 — يتفوق على BM25 بفارق صغير (0.0005)  </p>
+<p><strong>أفضل Recall:</strong> TF-IDF و Hybrid Parallel كلاهما 0.9960 — تعادل تام  </p>
+<p><strong>أفضل P@10:</strong> Hybrid Parallel بـ 0.136 — يتفوق بنسبة 15.2% على TF-IDF  </p>
+<p><strong>أفضل nDCG:</strong> BM25 بـ 0.7849  </p>
+<br>
+<p><strong>الاستنتاجات:</strong></p>
+<ul>
+<li>BM25 يتفوق على TF-IDF في MAP وnDCG — يُثبت فعالية تطبيع طول الوثيقة</li>
+<li>Hybrid Parallel يحقق أفضل P@10 — الأهم للمستخدم النهائي</li>
+<li>الـ Recall مرتفع جداً (>94%) في جميع النماذج — النظام يسترجع معظم الوثائق ذات الصلة</li>
+<li>Hybrid Serial يُظهر انخفاضاً في Recall (0.9471) بسبب محدودية المرشحين الأولية من BM25</li>
+</ul>
+<br>
+<hr>
+<br>
+<h2>10. الميزات الإضافية</h2>
+<br>
+<h3>10.1 تجميع الوثائق (Document Clustering) ✅</h3>
+<br>
+<p>يُجمَّع نتائج البحث بـ K-Means لمساعدة المستخدم على استيعاب مجموعات كبيرة من النتائج. يُعيَّن تلقائياً عنوان لكل مجموعة بناءً على أكثر المصطلحات شيوعاً.</p>
+<br>
+<h3>10.2 الاسترجاع المتعدد اللغات (Multilingual Retrieval) ✅</h3>
+<br>
+<p>يستخدم نموذج <code>paraphrase-multilingual-MiniLM-L12-v2</code> الذي يدعم 50+ لغة. يكتشف النظام لغة الاستفسار تلقائياً ويسترجع وثائق ذات صلة دلالية بصرف النظر عن اللغة.</p>
+<br>
+<p><strong>اللغات المدعومة:</strong> العربية، الإنجليزية، الفرنسية، الألمانية، الإسبانية، الصينية، اليابانية، الكورية، الروسية وغيرها.</p>
+<br>
+<h3>10.3 اكتشاف المواضيع (Topic Detection) ✅</h3>
+<br>
+<p>يُطبَّق <strong>Latent Dirichlet Allocation (LDA)</strong> من scikit-learn لاكتشاف المواضيع الكامنة في مجموعة الوثائق. يُمكّن النظام من:</p>
+<ul>
+<li>تدريب نموذج LDA على corpus</li>
+<li>اكتشاف موضوع نص جديد</li>
+<li>استعراض جميع مواضيع مجموعة البيانات</li>
+</ul>
+<br>
+<h3>10.4 التخصيص (Personalization) ✅</h3>
+<br>
+<p>يبني النظام ملفاً شخصياً لكل مستخدم بناءً على تاريخ استفساراته والوثائق التي تفاعل معها. يُعاد ترتيب النتائج بمزج 70% درجة الاسترجاع الأصلية + 30% درجة تشابه ملف المستخدم.</p>
+<br>
+<h3>10.5 التعلم للترتيب (LTR — Learning to Rank) ✅</h3>
+<br>
+<p>يُدرَّب نموذج GradientBoostingRegressor على أزواج (استفسار، وثيقة، درجة صلة) باستخدام 5 features:</p>
+<ol>
+<li>درجة الاسترجاع الأصلية</li>
+<li>طول الوثيقة الموحَّد</li>
+<li>تغطية مصطلحات الاستفسار</li>
+<li>تطابق العنوان</li>
+<li>تحيز الموضع (1/rank)</li>
+</ol>
+<br>
+<h3>10.6 زحف الويب (Web Crawling) ✅</h3>
+<br>
+<p>زاحف BFS غير متزامن يجمع وثائق من الويب وإضافتها تلقائياً إلى الفهرس. يدعم التحكم في عمق الزحف وعدد الصفحات والتقييد بنفس النطاق.</p>
+<br>
+<h3>10.7 الاسترجاع الموزع (Distributed IR) ✅</h3>
+<br>
+<p>يُحاكي نظاماً موزعاً بتقسيم المجموعة على شظايا (Shards) والبحث بالتوازي. تُدمج النتائج بـ RRF أو بدمج الدرجات.</p>
+<br>
+<h3>10.8 الاسترجاع المعزز بالتوليد (RAG) ✅</h3>
+<br>
+<p>يدمج الاسترجاع مع توليد النص:</p>
+<ol>
+<li>يسترجع K وثائق ذات صلة</li>
+<li>يبني prompt من الوثائق المسترجعة</li>
+<li>يُولّد إجابة بـ <code>google/flan-t5-small</code></li>
+<li>Fallback إلى الاستخراج المباشر إذا لم يتوفر النموذج</li>
+</ol>
+<br>
+<h3>10.9 عوامل البحث الذكي (IR Agents) ✅</h3>
+<br>
+<p>عوامل مستقلة تختار استراتيجية البحث تلقائياً:</p>
+<br>
+<tr><th>الاستراتيجية</th><th>الاستخدام</th><th>الآلية</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td><strong>focused</strong></td><td>استفسار محدد وقصير</td><td>استرجاع مباشر بعد تحسين</td></tr>
+<tr><td><strong>exploratory</strong></td><td>استفسار طويل أو عام</td><td>توليد 3 متغيرات + RRF</td></tr>
+<tr><td><strong>comparison</strong></td><td>استفسارات تحتوي "vs / versus"</td><td>تحليل الاستفسار لجانبين + RRF</td></tr>
+<tr><td><strong>auto</strong></td><td>الافتراضي</td><td>اختيار تلقائي بناءً على خصائص الاستفسار</td></tr>
+</tbody></table>
+<br>
+<hr>
+<br>
+<h2>11. واجهة المستخدم</h2>
+<br>
+<h3>11.1 التقنيات المستخدمة</h3>
+<br>
+<ul>
+<li><strong>React 18</strong> — مكتبة واجهة المستخدم</li>
+<li><strong>Vite</strong> — أداة البناء والتطوير</li>
+<li><strong>Tailwind CSS</strong> — نظام التصميم</li>
+<li><strong>المنفذ:</strong> 5173</li>
+</ul>
+<br>
+<h3>11.2 صفحات التطبيق</h3>
+<br>
+<h4>صفحة البحث (Search)</h4>
+<br>
+<ul>
+<li>اختيار مجموعة البيانات (Quora / FEVER)</li>
+<li>اختيار نموذج الاسترجاع (6 نماذج)</li>
+<li>sliders لمعاملات BM25 (k1 وb)</li>
+<li>تبديلات Query Refinement (Spell + Synonyms)</li>
+<li>تبديل LTR re-ranking</li>
+<li>تبديل Personalization مع User ID</li>
+<li>عرض النتائج مع العنوان والمقتطف والدرجة</li>
+<li>زر "Cluster Results" لتجميع النتائج</li>
+<li>تبويب Compare Models للمقارنة</li>
+</ul>
+<br>
+<h4>صفحة الميزات المتقدمة (Features)</h4>
+<br>
+<p>6 تبويبات:</p>
+<ul>
+<li><strong>RAG</strong> — سؤال + إجابة مُولَّدة + مصادر</li>
+<li><strong>Agents</strong> — استراتيجيات البحث + معاينة الخطة</li>
+<li><strong>Multilingual</strong> — بحث بأي لغة</li>
+<li><strong>Topics</strong> — اكتشاف المواضيع</li>
+<li><strong>Crawling</strong> — زحف الويب + مراقبة</li>
+<li><strong>Distributed</strong> — البحث الموزع</li>
+</ul>
+<br>
+<h4>صفحة التقييم (Evaluation)</h4>
+<br>
+<ul>
+<li>عرض نتائج MAP / Recall / P@10 / nDCG</li>
+<li>رسوم بيانية مقارنة بين النماذج</li>
+</ul>
+<br>
+<h4>صفحة حول المشروع (About)</h4>
+<br>
+<ul>
+<li>وصف المشروع والتقنيات المستخدمة</li>
+</ul>
+<br>
+<hr>
+<br>
+<h2>12. الاستنتاجات</h2>
+<br>
+<p>أثبت النظام المبني قدرته على تحقيق جميع متطلبات المشروع:</p>
+<br>
+<ol>
+<li><strong>تعدد نماذج الاسترجاع:</strong> تم تنفيذ 6 نماذج تُغطّي المتفرق والكثيف والهجين</li>
+<li><strong>فعالية BM25:</strong> تفوّق BM25 على TF-IDF في MAP (0.6728 مقابل 0.6604)، مما يُثبت أهمية معاملة طول الوثيقة</li>
+<li><strong>قيمة النماذج الهجينة:</strong> Hybrid Parallel حقق أفضل P@10 (0.136) بزيادة 15.2% عن TF-IDF</li>
+<li><strong>نجاح معمارية SOA:</strong> استقلالية الخدمات مكّنت من إضافة 8 ميزات إضافية دون تعديل الخدمات الأساسية</li>
+<li><strong>الميزات الإضافية:</strong> تُثري تجربة المستخدم وتُوسّع قدرات النظام بشكل ملحوظ</li>
+</ol>
+<br>
+<hr>
+<br>
+<h2>13. المراجع</h2>
+<br>
+<ol>
+<li>Robertson, S. E., & Zaragoza, H. (2009). <em>The probabilistic relevance framework: BM25 and beyond</em>. Foundations and Trends in Information Retrieval, 3(4), 333–389.</li>
+</ol>
+<br>
+<ol>
+<li>Salton, G., & McGill, M. J. (1983). <em>Introduction to Modern Information Retrieval</em>. McGraw-Hill.</li>
+</ol>
+<br>
+<ol>
+<li>Reimers, N., & Gurevych, I. (2019). <em>Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks</em>. EMNLP 2019.</li>
+</ol>
+<br>
+<ol>
+<li>Thakur, N., et al. (2021). <em>BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models</em>. NeurIPS 2021.</li>
+</ol>
+<br>
+<ol>
+<li>Blei, D. M., Ng, A. Y., & Jordan, M. I. (2003). <em>Latent Dirichlet Allocation</em>. JMLR, 3, 993–1022.</li>
+</ol>
+<br>
+<ol>
+<li>Lewis, P., et al. (2020). <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>. NeurIPS 2020.</li>
+</ol>
+<br>
+<ol>
+<li>Cormack, G. V., Clarke, C. L. A., & Buettcher, S. (2009). <em>Reciprocal rank fusion outperforms Condorcet and individual rank learning methods</em>. SIGIR 2009.</li>
+</ol>
+<br>
+<ol>
+<li>Johnson, J., Douze, M., & Jégou, H. (2021). <em>Billion-scale similarity search with GPUs</em>. IEEE Transactions on Big Data.</li>
+</ol>
+<br>
+<ol>
+<li>Manning, C. D., Raghavan, P., & Schütze, H. (2008). <em>Introduction to Information Retrieval</em>. Cambridge University Press.</li>
+</ol>
+<br>
+<ol>
+<li>Fasttext / Sentence-Transformers Documentation — Hugging Face (2024). https://huggingface.co/sentence-transformers</li>
+</ol>
+<br>
+
+<!-- Print / Word buttons -->
+<div class="no-print" style="text-align:center;margin-top:40px;display:flex;gap:12px;justify-content:center;">
+  <button onclick="window.print()"
+    style="padding:12px 28px;background:#1d4ed8;color:white;border:none;border-radius:8px;
+           font-size:14pt;font-family:Cairo,sans-serif;cursor:pointer;font-weight:600;">
+    🖨️ طباعة / حفظ PDF
+  </button>
+  <button onclick="saveWord()"
+    style="padding:12px 28px;background:#16a34a;color:white;border:none;border-radius:8px;
+           font-size:14pt;font-family:Cairo,sans-serif;cursor:pointer;font-weight:600;">
+    💾 فتح في Word
+  </button>
+</div>
+
+<script>
+function saveWord() {
+  const html = document.documentElement.outerHTML;
+  const blob = new Blob([html], {type:'application/msword'});
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'report_arabic.doc';
+  a.click();
+}
+</script>
+
+</body>
+</html>
