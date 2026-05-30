@@ -1,18 +1,17 @@
 """
 Dataset download and full indexing pipeline.
 
-Downloads Robust04 and TREC-News from ir-datasets, preprocesses documents,
-builds Inverted/TF-IDF/BM25/FAISS indexes, and saves them to disk.
+Downloads BEIR datasets from ir-datasets (freely available, no license needed),
+preprocesses documents, builds Inverted/TF-IDF/BM25 indexes, and saves to disk.
+
+Chosen datasets:
+  - fever  : BEIR FEVER (5.4M Wikipedia docs, has qrels) — satisfies >200K requirement
+  - quora  : BEIR Quora  (522K duplicate questions, has qrels)
 
 Usage:
-    # Requires all services running (Docker or run_local.py)
-    python data/download_datasets.py
-
-    # Index only one dataset
-    python data/download_datasets.py --dataset robust04
-
-    # Limit docs for quick testing
-    python data/download_datasets.py --max-docs 5000
+    python data/download_datasets.py                   # both datasets
+    python data/download_datasets.py --dataset fever   # one dataset
+    python data/download_datasets.py --max-docs 5000   # quick test
 """
 
 import argparse
@@ -23,8 +22,8 @@ import httpx
 GATEWAY_URL = "http://localhost:8000"
 
 DATASETS = {
-    "robust04": "disks45/nocr/trec-robust-2004",
-    "trec-news": "trec-news/2018",
+    "fever": "beir/fever/test",    # 5.4M Wikipedia docs, has qrels — satisfies >200K
+    "quora": "beir/quora/test",    # 522K duplicate questions, has qrels
 }
 
 

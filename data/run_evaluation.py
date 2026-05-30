@@ -32,8 +32,8 @@ import httpx
 GATEWAY_URL = "http://localhost:8000"
 
 DATASETS = {
-    "robust04": "disks45/nocr/trec-robust-2004",
-    "trec-news": "trec-news/2018",
+    "fever": "beir/fever/test",
+    "quora": "beir/quora/test",
 }
 
 MODELS = ["tfidf", "bm25", "bert", "hybrid_serial", "hybrid_parallel"]

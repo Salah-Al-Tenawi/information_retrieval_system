@@ -17,8 +17,8 @@ from pathlib import Path
 import sys
 
 DATASETS = {
-    "robust04": "disks45/nocr/trec-robust-2004",
-    "trec-news": "trec-news/2018",
+    "fever": "beir/fever/test",
+    "quora": "beir/quora/test",
 }
 
 INDEXES_DIR = Path("./data/indexes")

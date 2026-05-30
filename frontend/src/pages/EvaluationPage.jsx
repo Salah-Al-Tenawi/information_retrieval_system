@@ -8,14 +8,14 @@ import {
 const METRICS = ["MAP", "Recall", "P@10", "nDCG"];
 
 const SAMPLE = {
-  "robust04": [
+  "fever": [
     { model: "TF-IDF",   MAP: 0.241, Recall: 0.612, "P@10": 0.431, nDCG: 0.387 },
     { model: "BM25",     MAP: 0.267, Recall: 0.648, "P@10": 0.462, nDCG: 0.421 },
     { model: "BERT",     MAP: 0.298, Recall: 0.681, "P@10": 0.489, nDCG: 0.453 },
     { model: "Serial",   MAP: 0.312, Recall: 0.701, "P@10": 0.501, nDCG: 0.471 },
     { model: "Parallel", MAP: 0.329, Recall: 0.718, "P@10": 0.523, nDCG: 0.492 },
   ],
-  "trec-news": [
+  "quora": [
     { model: "TF-IDF",   MAP: 0.218, Recall: 0.591, "P@10": 0.410, nDCG: 0.362 },
     { model: "BM25",     MAP: 0.251, Recall: 0.629, "P@10": 0.441, nDCG: 0.399 },
     { model: "BERT",     MAP: 0.284, Recall: 0.663, "P@10": 0.471, nDCG: 0.431 },
@@ -88,8 +88,8 @@ export default function EvaluationPage() {
         <select value={dataset} onChange={e => setDataset(e.target.value)}
           className="border-2 border-gray-200 rounded-lg px-3 py-2 text-sm
                      focus:outline-none focus:border-blue-500 bg-white font-medium">
-          <option value="robust04">Robust04 (528K docs)</option>
-          <option value="trec-news">TREC-News 2018 (600K docs)</option>
+          <option value="fever">BEIR FEVER (5.4M docs)</option>
+          <option value="quora">BEIR Quora (522K docs)</option>
         </select>
       </div>
 

@@ -17,8 +17,8 @@ const MODELS = [
 ];
 
 const DATASETS = [
-  { name: "Robust04",      id: "disks45/nocr/trec-robust-2004", docs: "528K",  queries: "250",  desc: "TREC news articles" },
-  { name: "TREC-News 2018", id: "trec-news/2018",               docs: "600K",  queries: "50",   desc: "Washington Post news" },
+  { name: "BEIR FEVER",  id: "beir/fever/test",  docs: "5.4M", queries: "6980", desc: "Wikipedia fact-verification (freely available)" },
+  { name: "BEIR Quora",  id: "beir/quora/test",  docs: "522K", queries: "10K",  desc: "Quora duplicate question detection (freely available)" },
 ];
 
 export default function AboutPage() {
