@@ -1,0 +1,93 @@
+{
+  "generated_at": "2026-06-13T02:40:20.533849",
+  "dataset": "quora",
+  "num_queries": 50,
+  "before": {
+    "tfidf": {
+      "MAP": 0.9316,
+      "Recall": 0.7489,
+      "P@10": 0.174,
+      "nDCG": 0.8872,
+      "num_queries": 50
+    },
+    "bm25": {
+      "MAP": 0.991,
+      "Recall": 0.72,
+      "P@10": 0.17,
+      "nDCG": 0.9168,
+      "num_queries": 50
+    },
+    "bert": {
+      "MAP": 0.3801,
+      "Recall": 0.6108,
+      "P@10": 0.1,
+      "nDCG": 0.4624,
+      "num_queries": 50
+    },
+    "word2vec": {
+      "MAP": 0.1535,
+      "Recall": 0.2,
+      "P@10": 0.03,
+      "nDCG": 0.175,
+      "num_queries": 50
+    },
+    "hybrid_serial": {
+      "MAP": 0.753,
+      "Recall": 0.6919,
+      "P@10": 0.162,
+      "nDCG": 0.7466,
+      "num_queries": 50
+    },
+    "hybrid_parallel": {
+      "MAP": 0.6667,
+      "Recall": 0.8276,
+      "P@10": 0.134,
+      "nDCG": 0.7315,
+      "num_queries": 50
+    }
+  },
+  "after": {
+    "tfidf": {
+      "MAP": 0.6469,
+      "Recall": 0.5393,
+      "P@10": 0.11,
+      "nDCG": 0.613,
+      "num_queries": 50
+    },
+    "bm25": {
+      "MAP": 0.7904,
+      "Recall": 0.6147,
+      "P@10": 0.126,
+      "nDCG": 0.7364,
+      "num_queries": 50
+    },
+    "bert": {
+      "MAP": 0.2155,
+      "Recall": 0.3428,
+      "P@10": 0.042,
+      "nDCG": 0.2539,
+      "num_queries": 50
+    },
+    "word2vec": {
+      "MAP": 0.0689,
+      "Recall": 0.1033,
+      "P@10": 0.016,
+      "nDCG": 0.0832,
+      "num_queries": 50
+    },
+    "hybrid_serial": {
+      "MAP": 0.5496,
+      "Recall": 0.4689,
+      "P@10": 0.1,
+      "nDCG": 0.5294,
+      "num_queries": 50
+    },
+    "hybrid_parallel": {
+      "MAP": 0.4727,
+      "Recall": 0.6147,
+      "P@10": 0.082,
+      "nDCG": 0.523,
+      "num_queries": 50
+    }
+  }
+}

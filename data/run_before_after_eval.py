@@ -4,16 +4,19 @@ Before/After evaluation: baseline vs with Query Refinement.
 Before = retrieval without any query enhancement
 After  = retrieval with spell-correction + synonym expansion
 
-Run with services active: python data/run_before_after_eval.py
+Run with services active:
+    python data/run_before_after_eval.py --dataset quora
+    python data/run_before_after_eval.py --dataset fever
 """
-import json, math, time, sys
+import argparse, json, math, time, sys
 from datetime import datetime
 from pathlib import Path
 import httpx
 
 GATEWAY = "http://localhost:8000"
-DATASET = "quora"
-MODELS  = ["tfidf", "bm25", "hybrid_serial", "hybrid_parallel"]
+DATASET = "quora"   # overridden by --dataset
+IR_NAMES = {"quora": "beir/quora/test", "fever": "beir/fever/test"}
+MODELS  = ["tfidf", "bm25", "bert", "word2vec", "hybrid_serial", "hybrid_parallel"]
 MAX_Q   = 50
 TOP_K   = 10
 OUT     = Path(__file__).parent / "evaluation_before_after.json"
@@ -59,7 +62,7 @@ def search(query, model, refine=False):
 
 def load_qrels_and_queries(max_q):
     import ir_datasets
-    ds      = ir_datasets.load("beir/quora/test")
+    ds      = ir_datasets.load(IR_NAMES[DATASET])
     qrels   = {}
     for qr in ds.qrels_iter():
         if qr.relevance > 0:
@@ -105,7 +108,14 @@ def evaluate(queries, qrels, model, refine, label):
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
-    print("Loading Quora test queries + qrels...")
+    global DATASET, OUT
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", default="quora", choices=list(IR_NAMES))
+    args = parser.parse_args()
+    DATASET = args.dataset
+    OUT = Path(__file__).parent / f"evaluation_before_after_{DATASET}.json"
+
+    print(f"Loading {DATASET} test queries + qrels...")
     queries, qrels = load_qrels_and_queries(MAX_Q)
     print(f"Loaded {len(queries)} queries")
 

@@ -36,7 +36,7 @@ DATASETS = {
     "quora": "beir/quora/test",
 }
 
-MODELS = ["tfidf", "bm25", "bert", "hybrid_serial", "hybrid_parallel"]
+MODELS = ["tfidf", "bm25", "bert", "word2vec", "hybrid_serial", "hybrid_parallel"]
 
 # ─── Metric helpers ──────────────────────────────────────────────────────────
 
@@ -230,7 +230,7 @@ def main() -> None:
 
         for model in model_targets:
             if model not in available:
-                print(f"  SKIP {model} — not loaded")
+                print(f"  SKIP {model} - not loaded")
                 continue
             print(f"\n  Evaluating model: {model}")
             t0 = time.time()
@@ -244,12 +244,12 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     report = {"generated_at": datetime.now().isoformat(), "results": all_results}
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False))
-    print(f"\nJSON report saved → {out}")
+    print(f"\nJSON report saved -> {out}")
 
     # Save markdown report
     md_path = out.with_suffix(".md")
     md_path.write_text(markdown_table(all_results), encoding="utf-8")
-    print(f"Markdown report saved → {md_path}")
+    print(f"Markdown report saved -> {md_path}")
 
     # Print summary table
     print("\n" + markdown_table(all_results))
