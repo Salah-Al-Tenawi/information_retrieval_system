@@ -1,8 +1,9 @@
 # Information Retrieval System 2026
 
 A full-featured Information Retrieval engine built with **Service-Oriented Architecture (SOA)** using Python and FastAPI.
-Supports TF-IDF, BM25, BERT embeddings, Hybrid retrieval, RAG, Agents, and 8 additional IR features
-across two large benchmark datasets (Quora 522K + FEVER 250K).
+Supports TF-IDF, BM25, BERT embeddings, Word2Vec, Hybrid retrieval (Serial/Parallel), and 10 advanced IR
+features (RAG, Agents, Multilingual, Clustering, Topic Detection, Personalization, LTR, Crawling,
+Distributed IR, Vector Stores) across two large benchmark datasets (Quora 522K + FEVER 250K).
 
 ---
 
