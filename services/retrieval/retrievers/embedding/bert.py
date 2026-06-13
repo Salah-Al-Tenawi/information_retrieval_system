@@ -11,6 +11,7 @@ class BERTRetriever(BaseRetriever):
         self._model = SentenceTransformer(model_name)
         self._index = faiss_index
         self._doc_ids = doc_ids
+        self._id_to_pos = {did: i for i, did in enumerate(doc_ids)}
 
     def encode(self, text: str) -> np.ndarray:
         return self._model.encode(text, normalize_embeddings=True).astype(np.float32)
@@ -30,11 +31,9 @@ class BERTRetriever(BaseRetriever):
         if not candidates:
             return []
         q_vec = self.encode(query)
-        # Build a map from doc_id to FAISS position
-        id_to_pos = {did: i for i, did in enumerate(self._doc_ids)}
         scored = []
         for cand in candidates:
-            pos = id_to_pos.get(cand.doc_id)
+            pos = self._id_to_pos.get(cand.doc_id)
             if pos is None:
                 continue
             # Reconstruct vector from FAISS index

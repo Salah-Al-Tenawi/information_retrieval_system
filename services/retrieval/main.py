@@ -141,7 +141,8 @@ def _build_hybrids(dataset: str) -> list[str]:
         loaded.append("hybrid_serial")
 
     # Parallel: all available retrievers fused via RRF
-    parallel_retrievers = [v for k, v in r.items() if k in ("tfidf", "bm25", "bert")]
+    # (includes both embedding types — BERT + Word2Vec — per requirements)
+    parallel_retrievers = [v for k, v in r.items() if k in ("tfidf", "bm25", "bert", "word2vec")]
     if len(parallel_retrievers) >= 2:
         r["hybrid_parallel"] = HybridParallelRetriever(retrievers=parallel_retrievers, fusion="rrf")
         loaded.append("hybrid_parallel")
