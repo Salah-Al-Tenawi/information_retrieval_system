@@ -88,14 +88,50 @@ def send_batch(client: httpx.Client, dataset: str, batch: list[dict]) -> bool:
 def build_and_load(dataset: str) -> None:
     print(f"\n  Building indexes for {dataset}...")
     try:
-        r = httpx.post(f"{GATEWAY_URL}/index/build/{dataset}", timeout=600)
+        r = httpx.post(f"{GATEWAY_URL}/index/build/{dataset}", timeout=1800)
         data = r.json()
         print(f"  Built: {data.get('num_docs'):,} docs | models: {data.get('loaded_models')}")
+        return
+    except Exception as e:
+        print(f"  Gateway unreachable ({e}) — building via indexing service directly...")
+    try:
+        r = httpx.post(f"{INDEXING_URL}/build", json={"dataset": dataset}, timeout=1800)
+        print(f"  Built: {r.json()}")
+        httpx.post(f"{INDEXING_URL}/save", json={"dataset": dataset}, timeout=600)
+        print("  Saved to disk.")
     except Exception as e:
         print(f"  Build warning: {e}")
 
 
+def qrel_doc_ids(dataset) -> set[str]:
+    """All doc_ids judged relevant in the test qrels — must be in the index
+    or evaluation Recall is artificially zero."""
+    ids = set()
+    for qr in dataset.qrels_iter():
+        if qr.relevance > 0:
+            ids.add(qr.doc_id)
+    return ids
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
+
+def _doc_to_entry(doc) -> dict | None:
+    raw = ""
+    for field in ("text", "body", "title"):
+        raw = getattr(doc, field, "") or ""
+        if raw:
+            break
+    if not raw.strip():
+        return None
+    processed = preprocess(raw[:2000])   # cap at 2K chars
+    title = getattr(doc, "title", "") or raw[:60]
+    return {
+        "doc_id":   doc.doc_id,
+        "text":     processed,
+        "raw_text": raw[:500],   # store snippet
+        "title":    title[:120],
+    }
+
 
 def index_dataset(name: str, ir_name: str, max_docs: int | None, batch_size: int) -> None:
     try:
@@ -113,47 +149,54 @@ def index_dataset(name: str, ir_name: str, max_docs: int | None, batch_size: int
     batch: list[dict] = []
     total, ok, t0 = 0, 0, time.time()
 
+    # Qrel-judged docs go in first: a sampled index without them makes
+    # every evaluation metric ~0 regardless of retrieval quality.
+    priority_ids = qrel_doc_ids(dataset) if dataset.has_qrels() else set()
+    indexed_ids: set[str] = set()
+
+    def flush(client) -> None:
+        nonlocal batch, ok
+        if batch and send_batch(client, name, batch):
+            ok += len(batch)
+        batch = []
+        elapsed = time.time() - t0
+        rate = ok / elapsed if elapsed > 0 else 0
+        eta  = (max_docs - ok) / rate if (rate > 0 and max_docs) else 0
+        print(
+            f"  {ok:>8,} indexed | {rate:,.0f} doc/s"
+            + (f" | ETA {eta/60:.1f} min" if eta > 0 else ""),
+            end="\r", flush=True,
+        )
+
     with httpx.Client(timeout=30.0) as client:
+        if priority_ids:
+            print(f"  Indexing {len(priority_ids):,} qrel-judged docs first...")
+            store = dataset.docs_store()
+            for doc in store.get_many_iter(priority_ids):
+                entry = _doc_to_entry(doc)
+                if entry is None:
+                    continue
+                batch.append(entry)
+                indexed_ids.add(doc.doc_id)
+                total += 1
+                if len(batch) >= batch_size:
+                    flush(client)
+            flush(client)
+            print(f"\n  Qrel docs done: {total:,}. Filling to {max_docs or 'all'}...")
+
         for doc in dataset.docs_iter():
             if max_docs and total >= max_docs:
                 break
-
-            raw = ""
-            for field in ("text", "body", "title"):
-                raw = getattr(doc, field, "") or ""
-                if raw:
-                    break
-            if not raw.strip():
+            if doc.doc_id in indexed_ids:
                 continue
-
-            processed = preprocess(raw[:2000])   # cap at 2K chars
-            title = getattr(doc, "title", "") or raw[:60]
-
-            batch.append({
-                "doc_id":   doc.doc_id,
-                "text":     processed,
-                "raw_text": raw[:500],   # store snippet
-                "title":    title[:120],
-            })
+            entry = _doc_to_entry(doc)
+            if entry is None:
+                continue
+            batch.append(entry)
             total += 1
-
             if len(batch) >= batch_size:
-                if send_batch(client, name, batch):
-                    ok += len(batch)
-                batch = []
-
-                elapsed = time.time() - t0
-                rate = ok / elapsed if elapsed > 0 else 0
-                eta  = (max_docs - ok) / rate if (rate > 0 and max_docs) else 0
-                print(
-                    f"  {ok:>8,} indexed | {rate:,.0f} doc/s"
-                    + (f" | ETA {eta/60:.1f} min" if eta > 0 else ""),
-                    end="\r", flush=True,
-                )
-
-        if batch:
-            if send_batch(client, name, batch):
-                ok += len(batch)
+                flush(client)
+        flush(client)
 
     elapsed = time.time() - t0
     print(f"\n  Done: {ok:,} docs in {elapsed:.1f}s ({ok/elapsed:,.0f} doc/s)")
