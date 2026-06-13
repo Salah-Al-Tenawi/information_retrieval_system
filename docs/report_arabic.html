@@ -250,14 +250,16 @@
 <tr><th>الخاصية</th><th>القيمة</th></tr>
 <table><thead>
 </thead><tbody>
-<tr><td><strong>المصدر</strong></td><td>BEIR Benchmark — ir-datasets</td></tr>
-<tr><td><strong>عدد الوثائق</strong></td><td>250,000+ وثيقة</td></tr>
-<tr><td><strong>عدد الاستفسارات</strong></td><td>6,666 استفسار</td></tr>
+<tr><td><strong>المصدر</strong></td><td>BEIR Benchmark — ir-datasets (<code>beir/fever/test</code>)</td></tr>
+<tr><td><strong>عدد الوثائق المفهرسة</strong></td><td>250,000 وثيقة (عينة من 5.4M مقالة Wikipedia)</td></tr>
+<tr><td><strong>عدد الاستفسارات</strong></td><td>6,666 استفسار اختبار مع qrels</td></tr>
 <tr><td><strong>نوع المحتوى</strong></td><td>ادعاءات للتحقق من الوقائع (Fact Verification)</td></tr>
 <tr><td><strong>نوع الصلة</strong></td><td>ثنائي (0/1)</td></tr>
 </tbody></table>
 <br>
-<p><strong>سبب الاختيار:</strong> تختلف طبيعتها عن Quora — الاستفسارات ادعاءات وليست أسئلة، مما يُظهر قدرة النظام على التعامل مع أنماط استفسار متنوعة.</p>
+<p><strong>منهجية أخذ العينة:</strong> المجموعة الكاملة 5.4M وثيقة، ولضمان صحة التقييم فُهرست أولاً <strong>كل</strong> الوثائق المحكَّمة في qrels (7,937 وثيقة — تغطية 100%) ثم استُكملت العينة إلى 250K وثيقة. بهذا تبقى المجموعة فوق حد الـ 200K المطلوب مع تقييم سليم.</p>
+<br>
+<p><strong>سبب الاختيار:</strong> تختلف طبيعتها عن Quora — الاستفسارات ادعاءات وليست أسئلة، والوثائق مقالات موسوعية طويلة وليست أسئلة قصيرة، مما يُظهر قدرة النظام على التعامل مع أنماط محتوى واستفسار متنوعة.</p>
 <br>
 <blockquote>⚠️ <strong>ملاحظة:</strong> مجموعة بيانات Antique مُستبعدة بموجب متطلبات المشروع.</blockquote>
 <br>
@@ -594,10 +596,11 @@ BM25(q) → top-100 candidates
 <br>
 <h3>9.1 منهجية التقييم</h3>
 <br>
-<p>يُقيَّم النظام باستخدام مجموعات الاختبار الرسمية (qrels) من مجموعة BEIR على مجموعة بيانات Quora.</p>
+<p>يُقيَّم النظام باستخدام مجموعات الاختبار الرسمية (qrels) من معيار BEIR على <strong>كلتا المجموعتين</strong>: Quora (522K وثيقة) و FEVER (250K وثيقة).</p>
 <br>
-<p><strong>عدد الاستفسارات المُقيَّمة:</strong> 50 استفساراً  </p>
-<p><strong>المجموعة:</strong> Quora (522K وثيقة)</p>
+<p><strong>عدد الاستفسارات المُقيَّمة:</strong> 50 استفساراً لكل مجموعة، مع استرجاع حتى 1000 وثيقة لكل استفسار.</p>
+<br>
+<blockquote><strong>ملاحظة منهجية مهمة:</strong> بما أن فهرس FEVER عينة من المجموعة الكاملة، ضمنّا تضمين <strong>كل</strong> الوثائق المحكَّمة في الـ qrels (7,937 وثيقة) داخل الفهرس قبل استكمال العينة إلى 250K. بدون هذا الإجراء تنهار جميع المقاييس إلى الصفر تقريباً بغضّ النظر عن جودة الاسترجاع، لأن الوثائق الصحيحة غير موجودة أصلاً في الفهرس.</blockquote>
 <br>
 <h3>9.2 مقاييس التقييم المستخدمة</h3>
 <br>
@@ -625,31 +628,97 @@ BM25(q) → top-100 candidates
 <br>
 <p>يُراعي موقع الوثيقة ذات الصلة — كلما كانت في مرتبة أعلى كلما كان النظام أفضل.</p>
 <br>
-<h3>9.3 نتائج التقييم — مجموعة Quora</h3>
+<h3>9.3 نتائج التقييم — مجموعة Quora (النماذج الستة كاملة)</h3>
 <br>
 <tr><th>النموذج</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th></tr>
 <table><thead>
 </thead><tbody>
 <tr><td><strong>TF-IDF (VSM)</strong></td><td>0.6604</td><td>0.9960</td><td>0.118</td><td>0.7833</td></tr>
 <tr><td><strong>BM25</strong></td><td>0.6728</td><td>0.9949</td><td>0.114</td><td>0.7849</td></tr>
-<tr><td><strong>Hybrid Serial</strong></td><td>0.6711</td><td>0.9471</td><td>0.114</td><td>0.7752</td></tr>
-<tr><td><strong>Hybrid Parallel (RRF)</strong></td><td><strong>0.6733</strong></td><td><strong>0.9960</strong></td><td><strong>0.136</strong></td><td>0.7764</td></tr>
+<tr><td><strong>BERT (Dense)</strong></td><td>0.4066</td><td>0.9800</td><td>0.100</td><td>0.5486</td></tr>
+<tr><td><strong>Word2Vec</strong></td><td>0.1564</td><td>0.4169</td><td>0.030</td><td>0.2120</td></tr>
+<tr><td><strong>Hybrid Serial (BM25→BERT)</strong></td><td>0.5637</td><td>0.9698</td><td>0.112</td><td>0.7063</td></tr>
+<tr><td><strong>Hybrid Parallel (RRF)</strong></td><td><strong>0.6899</strong></td><td><strong>0.9960</strong></td><td><strong>0.138</strong></td><td><strong>0.7888</strong></td></tr>
 </tbody></table>
 <br>
-<h3>9.4 تحليل النتائج</h3>
+<h3>9.4 نتائج التقييم — مجموعة FEVER (النماذج الستة كاملة)</h3>
 <br>
-<p><strong>أفضل MAP:</strong> Hybrid Parallel بـ 0.6733 — يتفوق على BM25 بفارق صغير (0.0005)  </p>
-<p><strong>أفضل Recall:</strong> TF-IDF و Hybrid Parallel كلاهما 0.9960 — تعادل تام  </p>
-<p><strong>أفضل P@10:</strong> Hybrid Parallel بـ 0.136 — يتفوق بنسبة 15.2% على TF-IDF  </p>
-<p><strong>أفضل nDCG:</strong> BM25 بـ 0.7849  </p>
+<tr><th>النموذج</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td><strong>TF-IDF (VSM)</strong></td><td>0.5737</td><td><strong>1.0000</strong></td><td>0.082</td><td>0.6631</td></tr>
+<tr><td><strong>BM25</strong></td><td><strong>0.6724</strong></td><td><strong>1.0000</strong></td><td><strong>0.096</strong></td><td><strong>0.7467</strong></td></tr>
+<tr><td><strong>BERT (Dense)</strong></td><td>0.5756</td><td>0.9000</td><td>0.074</td><td>0.6437</td></tr>
+<tr><td><strong>Word2Vec</strong></td><td>0.0472</td><td>0.4500</td><td>0.006</td><td>0.1029</td></tr>
+<tr><td><strong>Hybrid Serial (BM25→BERT)</strong></td><td>0.6219</td><td>0.9300</td><td>0.088</td><td>0.6986</td></tr>
+<tr><td><strong>Hybrid Parallel (RRF)</strong></td><td>0.6084</td><td><strong>1.0000</strong></td><td><strong>0.096</strong></td><td>0.7021</td></tr>
+</tbody></table>
 <br>
-<p><strong>الاستنتاجات:</strong></p>
+<h3>9.5 تحليل النتائج ومقارنة النماذج</h3>
+<br>
+<p><strong>على Quora:</strong></p>
 <ul>
-<li>BM25 يتفوق على TF-IDF في MAP وnDCG — يُثبت فعالية تطبيع طول الوثيقة</li>
-<li>Hybrid Parallel يحقق أفضل P@10 — الأهم للمستخدم النهائي</li>
-<li>الـ Recall مرتفع جداً (>94%) في جميع النماذج — النظام يسترجع معظم الوثائق ذات الصلة</li>
-<li>Hybrid Serial يُظهر انخفاضاً في Recall (0.9471) بسبب محدودية المرشحين الأولية من BM25</li>
+<li><strong>Hybrid Parallel هو الأفضل في كل المقاييس</strong> (MAP=0.6899, P@10=0.138, nDCG=0.7888) — دمج RRF لأربعة نماذج (TF-IDF + BM25 + BERT + Word2Vec) يتفوق على كل نموذج منفرد، وهي النتيجة النظرية المتوقعة من دمج إشارات استرجاع متكاملة (معجمية + دلالية).</li>
+<li>BM25 يتفوق على TF-IDF في MAP وnDCG — يُثبت فعالية تطبيع طول الوثيقة وإشباع تكرار المصطلح.</li>
+<li>BERT وحده أضعف من النماذج المعجمية على Quora لأن الاستفسارات قصيرة شبه مطابقة معجمياً لأسئلة مكررة — التطابق الحرفي كافٍ.</li>
 </ul>
+<br>
+<p><strong>على FEVER:</strong></p>
+<ul>
+<li><strong>BM25 هو الأفضل</strong> (MAP=0.6724) — ادعاءات FEVER تحتوي أسماء كيانات محددة (أشخاص، أفلام، أماكن) والتطابق المعجمي الدقيق حاسم في التحقق من الحقائق.</li>
+<li>BERT يقترب من TF-IDF (0.5756 مقابل 0.5737) ويتفوق عليه في FEVER أكثر من Quora — الفهم الدلالي أنفع مع الادعاءات الطويلة.</li>
+<li>Hybrid Serial (0.6219) يحسّن على BERT المنفرد بتقييد إعادة الترتيب بمرشحي BM25 الأوائل.</li>
+</ul>
+<br>
+<p><strong>Word2Vec الأضعف على المجموعتين</strong> (0.156 / 0.047): متوسط متجهات الكلمات يفقد ترتيب الكلمات والسياق، ولا يميز أسماء الكيانات — نتيجة متوقعة تُبرر أفضلية النماذج السياقية (BERT) في التمثيل الكثيف.</p>
+<br>
+<p><strong>Recall = 1.0 على FEVER</strong> للنماذج المعجمية عند top-1000 — يؤكد سلامة منهجية بناء الفهرس (تغطية كاملة لوثائق الـ qrels).</p>
+<br>
+<h3>9.6 تبرير معاملات BM25 (k1, b)</h3>
+<br>
+<p>اعتمدنا القيم الافتراضية <strong>k1=1.5, b=0.75</strong> مع إتاحة تغييرها لكل استعلام من الواجهة (Sliders):</p>
+<ul>
+<li><strong>k1=1.5:</strong> يوازن إشباع تكرار المصطلح — قيم أعلى تبالغ في مكافأة التكرار، وقيم أدنى تتجاهل تكراره. وثائق المجموعتين قصيرة (أسئلة/مقدمات مقالات) فالتكرار المرتفع نادر.</li>
+<li><strong>b=0.75:</strong> تطبيع جزئي لطول الوثيقة — مناسب لأن تباين الأطوال في Quora وFEVER معتدل؛ b=1.0 كان سيعاقب المقالات الأطول في FEVER بلا مبرر.</li>
+</ul>
+<br>
+<h3>9.7 التقييم قبل وبعد الميزات الإضافية (Query Refinement)</h3>
+<br>
+<p>قارنّا أداء كل نموذج <strong>قبل</strong> تفعيل تحسين الاستفسار و<strong>بعده</strong> (تصحيح إملائي + توسيع مرادفات WordNet) على 50 استفساراً:</p>
+<br>
+<p><strong>مجموعة Quora:</strong></p>
+<br>
+<tr><th>النموذج</th><th>MAP قبل</th><th>MAP بعد</th><th>nDCG قبل</th><th>nDCG بعد</th><th>الأثر</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td>TF-IDF</td><td>0.9316</td><td>0.6469</td><td>0.8872</td><td>0.6130</td><td>⬇ سلبي</td></tr>
+<tr><td>BM25</td><td>0.9910</td><td>0.7904</td><td>0.9168</td><td>0.7364</td><td>⬇ سلبي</td></tr>
+<tr><td>BERT</td><td>0.3801</td><td>0.2155</td><td>0.4624</td><td>0.2539</td><td>⬇ سلبي</td></tr>
+<tr><td>Word2Vec</td><td>0.1535</td><td>0.0689</td><td>0.1750</td><td>0.0832</td><td>⬇ سلبي</td></tr>
+<tr><td>Hybrid Serial</td><td>0.7530</td><td>0.5496</td><td>0.7466</td><td>0.5294</td><td>⬇ سلبي</td></tr>
+<tr><td>Hybrid Parallel</td><td>0.6667</td><td>0.4727</td><td>0.7315</td><td>0.5230</td><td>⬇ سلبي</td></tr>
+</tbody></table>
+<br>
+<p><strong>مجموعة FEVER:</strong></p>
+<br>
+<tr><th>النموذج</th><th>MAP قبل</th><th>MAP بعد</th><th>nDCG قبل</th><th>nDCG بعد</th><th>الأثر</th></tr>
+<table><thead>
+</thead><tbody>
+<tr><td>TF-IDF</td><td>0.5648</td><td>0.4108</td><td>0.6148</td><td>0.4424</td><td>⬇ سلبي</td></tr>
+<tr><td>BM25</td><td>0.6687</td><td>0.5100</td><td>0.7233</td><td>0.5473</td><td>⬇ سلبي</td></tr>
+<tr><td>BERT</td><td>0.5689</td><td>0.3748</td><td>0.6008</td><td>0.4105</td><td>⬇ سلبي</td></tr>
+<tr><td>Word2Vec</td><td>0.0411</td><td>0.0607</td><td>0.0437</td><td>0.0704</td><td>⬆ إيجابي</td></tr>
+<tr><td>Hybrid Serial</td><td>0.6142</td><td>0.5417</td><td>0.6672</td><td>0.5872</td><td>⬇ سلبي</td></tr>
+<tr><td>Hybrid Parallel</td><td>0.6224</td><td>0.4711</td><td>0.6948</td><td>0.5183</td><td>⬇ سلبي</td></tr>
+</tbody></table>
+<br>
+<p><strong>التحليل:</strong> توسيع المرادفات <strong>يضرّ</strong> بالنماذج القوية على كلتا المجموعتين بشكل متسق. السبب: استفسارات Quora أسئلة قصيرة مصاغة جيداً، وادعاءات FEVER تحتوي أسماء كيانات محددة — وفي الحالتين كل مرادف مُضاف يُخفف وزن الكلمات الأصلية الحاسمة ويُدخل ضوضاء معجمية.</p>
+<br>
+<p>الاستثناء الوحيد هو <strong>Word2Vec على FEVER</strong> (تحسّن طفيف 0.0411 → 0.0607): النموذج ضعيف أصلاً ويعتمد على تطابق دلالي فضفاض، فالمرادفات الإضافية تزيد فرص التقاطع مع الوثائق ذات الصلة دون أن تضرّ نموذجاً دقيقاً أصلاً.</p>
+<br>
+<p>هذه نتيجة علمية مهمة: <strong>تحسين الاستفسار ليس مفيداً دائماً</strong> — فائدته تعتمد على جودة صياغة الاستفسار الأصلي وقوة نموذج الاسترجاع، لذلك جعلناه <strong>خياراً اختيارياً</strong> في الواجهة بدلاً من تفعيله قسرياً، مع إبقاء التصحيح الإملائي (المفيد للاستفسارات الملوثة بالأخطاء) منفصلاً عن توسيع المرادفات.</p>
+<br>
+<blockquote>ملاحظة: قيم MAP في هذا الجدول أعلى من جدول 9.3 لأن هذا التقييم يستخدم top-10 (سيناريو مستخدم حقيقي) بينما جدول 9.3 يستخدم top-1000 (تقييم استدعاء كامل).</blockquote>
 <br>
 <hr>
 <br>
@@ -720,6 +789,17 @@ BM25(q) → top-100 candidates
 <tr><td><strong>auto</strong></td><td>الافتراضي</td><td>اختيار تلقائي بناءً على خصائص الاستفسار</td></tr>
 </tbody></table>
 <br>
+<h3>10.10 مخازن المتجهات (Vector Stores) ✅</h3>
+<br>
+<p>يستخدم النظام <strong>FAISS</strong> (Facebook AI Similarity Search) كمخزن متجهات لتمثيلات BERT الكثيفة:</p>
+<br>
+<ul>
+<li>فهرس <code>IndexFlatIP</code> (ضرب داخلي على متجهات موحدة = تشابه جيب التمام الدقيق)</li>
+<tr><th>- Quora: 522K متجه × 384 بُعداً</th><th>FEVER: 250K متجه × 384 بُعداً</th></tr>
+<li>يُستغل الفهرس مرتين: البحث الكثيف المباشر (BERT)، وإعادة ترتيب مرشحي BM25 في Hybrid Serial عبر <code>reconstruct()</code> دون بحث ANN جديد</li>
+<li>الفهارس مُخزّنة على القرص (<code>vector.faiss</code>) وتُحمَّل عند إقلاع خدمة الاسترجاع</li>
+</ul>
+<br>
 <hr>
 <br>
 <h2>11. واجهة المستخدم</h2>
@@ -781,11 +861,12 @@ BM25(q) → top-100 candidates
 <p>أثبت النظام المبني قدرته على تحقيق جميع متطلبات المشروع:</p>
 <br>
 <ol>
-<li><strong>تعدد نماذج الاسترجاع:</strong> تم تنفيذ 6 نماذج تُغطّي المتفرق والكثيف والهجين</li>
-<li><strong>فعالية BM25:</strong> تفوّق BM25 على TF-IDF في MAP (0.6728 مقابل 0.6604)، مما يُثبت أهمية معاملة طول الوثيقة</li>
-<li><strong>قيمة النماذج الهجينة:</strong> Hybrid Parallel حقق أفضل P@10 (0.136) بزيادة 15.2% عن TF-IDF</li>
-<li><strong>نجاح معمارية SOA:</strong> استقلالية الخدمات مكّنت من إضافة 8 ميزات إضافية دون تعديل الخدمات الأساسية</li>
-<li><strong>الميزات الإضافية:</strong> تُثري تجربة المستخدم وتُوسّع قدرات النظام بشكل ملحوظ</li>
+<li><strong>تعدد نماذج الاسترجاع:</strong> نُفذت ومُقيّمت 6 نماذج (TF-IDF، BM25، BERT، Word2Vec، Hybrid Serial، Hybrid Parallel) على <strong>كلتا المجموعتين</strong></li>
+<li><strong>قيمة النماذج الهجينة:</strong> Hybrid Parallel (دمج RRF لأربعة نماذج) حقق <strong>أفضل أداء على Quora في كل المقاييس</strong> (MAP=0.6899)، مُثبتاً أن دمج الإشارات المعجمية والدلالية يتفوق على أي نموذج منفرد</li>
+<li><strong>اعتماد الأداء على طبيعة البيانات:</strong> BM25 تصدّر على FEVER (MAP=0.6724) حيث تحسم أسماء الكيانات، بينما تفوق الهجين على Quora — لا يوجد نموذج أفضل مطلقاً</li>
+<li><strong>تحسين الاستفسار ليس مجانياً:</strong> التقييم قبل/بعد أظهر أن توسيع المرادفات يضر الاستفسارات المصاغة جيداً — لذلك صُمم كخيار اختياري في الواجهة</li>
+<li><strong>سلامة منهجية الفهرسة:</strong> ضمان تضمين وثائق qrels في عينة FEVER حقق Recall=1.0 للنماذج المعجمية</li>
+<li><strong>نجاح معمارية SOA:</strong> استقلالية الخدمات مكّنت من تنفيذ 10 ميزات إضافية دون تعديل الخدمات الأساسية</li>
 </ol>
 <br>
 <hr>

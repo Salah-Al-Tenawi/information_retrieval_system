@@ -35,3 +35,4 @@ env/
 logs/
 
 notebooks/.ipynb_checkpoints/
+*.log.err
