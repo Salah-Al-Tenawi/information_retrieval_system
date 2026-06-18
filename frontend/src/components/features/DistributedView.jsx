@@ -139,7 +139,8 @@ export default function DistributedView() {
                     )}
                   </div>
                   {r.snippet && <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{r.snippet}</p>}
-                  <span className="text-xs text-gray-400">score: {r.score?.toFixed(6)}</span>
+                  <span className="text-xs text-gray-400 font-mono">ID: {r.doc_id}</span>
+                  <span className="text-xs text-gray-400 ml-2">score: {r.score?.toFixed(6)}</span>
                 </div>
               </div>
             ))}

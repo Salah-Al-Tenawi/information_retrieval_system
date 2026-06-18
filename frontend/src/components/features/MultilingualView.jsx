@@ -113,7 +113,8 @@ export default function MultilingualView() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-900 truncate">{r.title || r.doc_id}</p>
                   {r.snippet && <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{r.snippet}</p>}
-                  <span className="text-xs text-gray-400">similarity: {r.score?.toFixed(4)}</span>
+                  <span className="text-xs text-gray-400 font-mono">ID: {r.doc_id}</span>
+                  <span className="text-xs text-gray-400 ml-2">similarity: {r.score?.toFixed(4)}</span>
                 </div>
               </div>
             ))}
