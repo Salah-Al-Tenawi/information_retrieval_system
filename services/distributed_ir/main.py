@@ -33,6 +33,22 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 # Default: treat the local retrieval service as a single shard
 _DEFAULT_RETRIEVAL_URL = os.getenv("RETRIEVAL_URL", "http://localhost:8003")
+PREPROCESSING_URL      = os.getenv("PREPROCESSING_URL", "http://localhost:8001")
+
+
+async def _preprocess(client: httpx.AsyncClient, text: str) -> str:
+    """Stem the query to match the stemmed shard indexes. Falls back to raw."""
+    try:
+        resp = await client.post(
+            f"{PREPROCESSING_URL}/process",
+            json={"text": text, "use_stemming": True, "use_lemmatization": False},
+            timeout=10.0,
+        )
+        if resp.status_code == 200:
+            return resp.json()["processed"] or text
+    except Exception:
+        pass
+    return text
 
 # shard_id -> {url, dataset, name}
 _shards: dict[str, dict] = {
@@ -160,6 +176,7 @@ async def distributed_search(req: DistributedSearchRequest):
         raise HTTPException(503, "No shards registered")
 
     async with httpx.AsyncClient() as client:
+        req.query = await _preprocess(client, req.query)
         tasks = [_search_shard(client, shard, req)
                  for shard in _shards.values()]
         shard_results = await asyncio.gather(*tasks)
@@ -192,6 +209,7 @@ async def search_single_shard(shard_id: str, req: DistributedSearchRequest):
     if shard_id not in _shards:
         raise HTTPException(404, f"Shard '{shard_id}' not found")
     async with httpx.AsyncClient() as client:
+        req.query = await _preprocess(client, req.query)
         results = await _search_shard(client, _shards[shard_id], req)
     return {"shard_id": shard_id, "results": results}
 

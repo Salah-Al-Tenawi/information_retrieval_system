@@ -34,8 +34,25 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 RETRIEVAL_URL        = os.getenv("RETRIEVAL_URL",        "http://localhost:8003")
 QUERY_REFINEMENT_URL = os.getenv("QUERY_REFINEMENT_URL", "http://localhost:8005")
 INDEXING_URL         = os.getenv("INDEXING_URL",         "http://localhost:8002")
+PREPROCESSING_URL    = os.getenv("PREPROCESSING_URL",    "http://localhost:8001")
 
 _history: list[dict] = []   # last 50 agent runs
+
+
+async def _preprocess(client: httpx.AsyncClient, text: str) -> str:
+    """Apply the same preprocessing as documents (normalize + stem) so the
+    query matches the stemmed index. Falls back to the raw text on failure."""
+    try:
+        resp = await client.post(
+            f"{PREPROCESSING_URL}/process",
+            json={"text": text, "use_stemming": True, "use_lemmatization": False},
+            timeout=10.0,
+        )
+        if resp.status_code == 200:
+            return resp.json()["processed"] or text
+    except Exception:
+        pass
+    return text
 
 
 # ── Pydantic models ──────────────────────────────────────────────────────────
@@ -128,6 +145,7 @@ def _rrf_merge(result_lists: list[list[dict]], k: int = 60,
 async def _single_retrieve(client: httpx.AsyncClient, query: str,
                             req: AgentSearchRequest) -> list[dict]:
     try:
+        query = await _preprocess(client, query)
         resp = await client.post(
             f"{RETRIEVAL_URL}/search",
             json={

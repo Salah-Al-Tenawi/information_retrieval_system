@@ -26,8 +26,25 @@ from pydantic import BaseModel
 app = FastAPI(title="RAG Service", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-RETRIEVAL_URL = os.getenv("RETRIEVAL_URL", "http://localhost:8003")
-INDEXING_URL  = os.getenv("INDEXING_URL",  "http://localhost:8002")
+RETRIEVAL_URL     = os.getenv("RETRIEVAL_URL", "http://localhost:8003")
+INDEXING_URL      = os.getenv("INDEXING_URL",  "http://localhost:8002")
+PREPROCESSING_URL = os.getenv("PREPROCESSING_URL", "http://localhost:8001")
+
+
+async def _preprocess(client: httpx.AsyncClient, text: str) -> str:
+    """Stem the query the same way documents were indexed so it matches the
+    inverted index. Falls back to the raw text on failure."""
+    try:
+        resp = await client.post(
+            f"{PREPROCESSING_URL}/process",
+            json={"text": text, "use_stemming": True, "use_lemmatization": False},
+            timeout=10.0,
+        )
+        if resp.status_code == 200:
+            return resp.json()["processed"] or text
+    except Exception:
+        pass
+    return text
 
 _generator = None   # lazy-loaded transformers pipeline
 _generator_error: str | None = None
@@ -107,10 +124,11 @@ class ContextRequest(BaseModel):
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
 async def _retrieve(client: httpx.AsyncClient, req: RAGRequest) -> list[dict]:
+    processed = await _preprocess(client, req.query)
     resp = await client.post(
         f"{RETRIEVAL_URL}/search",
         json={
-            "query":   req.query,
+            "query":   processed,
             "dataset": req.dataset,
             "model":   req.model,
             "top_k":   req.top_k,
