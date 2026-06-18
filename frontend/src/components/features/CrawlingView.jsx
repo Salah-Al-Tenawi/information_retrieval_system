@@ -9,7 +9,7 @@ const STATUS_COLOR = {
 };
 
 export default function CrawlingView() {
-  const [seedUrl, setSeedUrl]       = useState("https://en.wikipedia.org/wiki/Information_retrieval");
+  const [seedUrl, setSeedUrl]       = useState("https://books.toscrape.com/");
   const [maxPages, setMaxPages]     = useState(10);
   const [maxDepth, setMaxDepth]     = useState(1);
   const [sameDomain, setSameDomain] = useState(true);
@@ -89,7 +89,7 @@ export default function CrawlingView() {
       <div>
         <h2 className="text-lg font-bold text-gray-900">Web Crawling</h2>
         <p className="text-sm text-gray-500 mt-1">
-          Crawl web pages and index them into the IR system as a new dataset.
+          Crawl web pages, save the collected data to disk, and optionally index it as a new dataset.
         </p>
       </div>
 
@@ -159,16 +159,23 @@ export default function CrawlingView() {
             </div>
           )}
           {activeJob.status === "done" && (
-            <div className="flex gap-2 mt-3">
-              <button onClick={() => handleViewResults(activeJob.job_id)}
-                className="px-3 py-1.5 bg-white border border-green-300 text-green-700 rounded-lg text-xs font-semibold hover:bg-green-50">
-                View Results
-              </button>
-              <button onClick={() => handleIndex(activeJob.job_id)} disabled={indexing}
-                className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 disabled:opacity-50">
-                {indexing ? "Indexing…" : "Index Documents"}
-              </button>
-            </div>
+            <>
+              <div className="flex gap-2 mt-3">
+                <button onClick={() => handleViewResults(activeJob.job_id)}
+                  className="px-3 py-1.5 bg-white border border-green-300 text-green-700 rounded-lg text-xs font-semibold hover:bg-green-50">
+                  View Results
+                </button>
+                <button onClick={() => handleIndex(activeJob.job_id)} disabled={indexing}
+                  className="px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 disabled:opacity-50">
+                  {indexing ? "Indexing…" : "Index Documents"}
+                </button>
+              </div>
+              {activeJob.saved_file && (
+                <p className="text-xs mt-2 text-gray-600 break-all">
+                  💾 Saved to disk: <span className="font-mono">{activeJob.saved_file}</span>
+                </p>
+              )}
+            </>
           )}
         </div>
       )}
