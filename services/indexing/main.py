@@ -27,6 +27,20 @@ def _get_or_create(dataset: str) -> dict:
     return _registry[dataset]
 
 
+def _ensure_loaded(dataset: str) -> bool:
+    """Lazy-load a dataset's document store from disk if not already in memory.
+    Lets snippet/document lookups (used by RAG and search) work without an
+    explicit /load call after a fresh service start. Returns True if available."""
+    if dataset in _registry and _registry[dataset]["store"].size() > 0:
+        return True
+    store_path = INDEXES_DIR / dataset / "store.pkl"
+    if not store_path.exists():
+        return False
+    idx = _get_or_create(dataset)
+    idx["store"].load(store_path)
+    return idx["store"].size() > 0
+
+
 def _save_all(dataset: str) -> None:
     indexes = _registry[dataset]
     base = INDEXES_DIR / dataset
@@ -146,7 +160,7 @@ def load_indexes(req: SaveLoadRequest):
 
 @app.get("/document/{dataset}/{doc_id}", response_model=DocumentResponse)
 def get_document(dataset: str, doc_id: str):
-    if dataset not in _registry:
+    if not _ensure_loaded(dataset):
         raise HTTPException(status_code=404, detail=f"Dataset '{dataset}' not loaded.")
     store: DocumentStore = _registry[dataset]["store"]
     return DocumentResponse(
@@ -158,7 +172,7 @@ def get_document(dataset: str, doc_id: str):
 
 @app.post("/documents/batch")
 def get_documents_batch(dataset: str, doc_ids: list[str]):
-    if dataset not in _registry:
+    if not _ensure_loaded(dataset):
         raise HTTPException(status_code=404, detail=f"Dataset '{dataset}' not loaded.")
     store: DocumentStore = _registry[dataset]["store"]
     return [
