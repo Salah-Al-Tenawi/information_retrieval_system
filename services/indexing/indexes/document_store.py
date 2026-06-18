@@ -11,8 +11,16 @@ class DocumentStore:
     def add(self, doc_id: str, text: str, title: str = "") -> None:
         self._store[doc_id] = {"text": text, "title": title}
 
+    def add_many(self, docs: list[dict]) -> None:
+        """Bulk add. Each doc: {doc_id, text, title}."""
+        for d in docs:
+            self._store[d["doc_id"]] = {"text": d.get("text", ""), "title": d.get("title", "")}
+
     def get(self, doc_id: str) -> dict | None:
         return self._store.get(doc_id)
+
+    def get_many(self, doc_ids: list[str]) -> dict[str, dict]:
+        return {d: self._store[d] for d in doc_ids if d in self._store}
 
     def snippet(self, doc_id: str, max_chars: int = 200) -> str:
         entry = self._store.get(doc_id)

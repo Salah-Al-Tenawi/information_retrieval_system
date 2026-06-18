@@ -44,7 +44,7 @@ graph TB
 
     subgraph STORE["💾 Persistent Storage"]
         FIDX[("Indexes\ndata/indexes/\nbm25·tfidf·faiss")]:::storage
-        DOCS[("Document Store\nstore.pkl")]:::storage
+        DOCS[("Document Store\nMongoDB · docs_<dataset>")]:::storage
     end
 
     USER -->|HTTP| FE
@@ -127,16 +127,19 @@ graph TB
 source .venv/bin/activate       # Linux/Mac
 
 # 2. Install missing packages
-pip install langdetect==1.0.9
+pip install langdetect==1.0.9 pymongo==4.7.2
 
-# 3. Start all services
+# 3. Start MongoDB (document store — original docs read back by _id)
+docker run -d -p 27017:27017 --name ir-mongo mongo:7
+
+# 4. Start all services
 python run_local.py             # all 14 services
 python run_local.py --core-only # core 7 only (faster)
 
-# 4. Start frontend (new terminal)
+# 5. Start frontend (new terminal)
 cd frontend && npm run dev
 
-# 5. Open browser
+# 6. Open browser
 # Frontend : http://localhost:5173
 # API Docs : http://localhost:8000/docs
 ```
@@ -154,6 +157,7 @@ docker-compose up --build
 ```bash
 python data/download_datasets.py      # download Quora + FEVER
 python data/build_vector_index.py     # build FAISS index for BERT/Word2Vec
+python data/migrate_to_mongo.py       # load original document text into MongoDB
 ```
 
 ### Run Tests

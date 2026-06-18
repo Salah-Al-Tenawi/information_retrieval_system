@@ -194,7 +194,7 @@ export default function SettingsPanel({ settings, onChange, onModelsLoaded }) {
               onChange={(e) => set("useLTR", e.target.checked)}
               className="rounded accent-purple-600 w-4 h-4 cursor-pointer" />
             <span className="text-sm text-gray-600">LTR re-ranking</span>
-            <span className="ml-auto text-xs text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded">LambdaMART</span>
+            <span className="ml-auto text-xs text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded">GBR</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={settings.usePersonalization || false}

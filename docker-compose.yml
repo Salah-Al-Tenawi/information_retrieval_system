@@ -6,8 +6,20 @@ networks:
 
 volumes:
   data_volume:
+  mongo_data:
 
 services:
+
+  # ── Document database (original document text, read by _id) ────────────────
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - ir_network
 
   # ── Core services ────────────────────────────────────────────────────────
 
@@ -63,6 +75,12 @@ services:
       - "8002:8002"
     volumes:
       - data_volume:/app/data
+    environment:
+      - DOC_STORE_BACKEND=mongo
+      - MONGO_URI=mongodb://mongo:27017
+      - MONGO_DB=ir_system
+    depends_on:
+      - mongo
     networks:
       - ir_network
 
