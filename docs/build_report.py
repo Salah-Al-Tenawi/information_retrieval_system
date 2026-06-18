@@ -293,8 +293,8 @@ html_doc = f"""<!DOCTYPE html>
   <div class="subtitle">Information Retrieval System — 2026</div>
   <div class="subtitle">تقرير المشروع التقني</div>
   <div class="meta">
-    المشرف النظري: د. أبو صندوق<br>
-    المشرف العملي: د. مروة · د. الميالي<br>
+    مدرّس النظري: د. أُبي صندوق<br>
+    مدرّسو العملي: م. مروة الداية · م. سليمى المحايري<br>
     تاريخ التسليم: 7 / 3 / 2026
   </div>
 </div>

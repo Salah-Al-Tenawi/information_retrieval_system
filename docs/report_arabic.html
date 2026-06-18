@@ -162,756 +162,521 @@
   <div class="subtitle">Information Retrieval System — 2026</div>
   <div class="subtitle">تقرير المشروع التقني</div>
   <div class="meta">
-    المشرف النظري: د. أبو صندوق<br>
-    المشرف العملي: د. مروة · د. الميالي<br>
+    مدرّس النظري: د. أُبي صندوق<br>
+    مدرّسو العملي: م. مروة الداية · م. سليمى المحايري<br>
     تاريخ التسليم: 7 / 3 / 2026
   </div>
 </div>
 
 <!-- Report body -->
 <h1>تقرير مشروع نظام استرجاع المعلومات</h1>
-<h2>Information Retrieval System 2026</h2>
+<br>
+<h2>Information Retrieval System — 2026</h2>
 <br>
 <hr>
 <br>
-<p><strong>الجامعة:</strong> [اسم الجامعة]  </p>
-<p><strong>المادة:</strong> استرجاع المعلومات — Information Retrieval  </p>
-<p><strong>المشرف النظري:</strong> د. أبو صندوق  </p>
-<p><strong>المشرف العملي:</strong> د. مروة · د. الميالي  </p>
-<p><strong>تاريخ التسليم:</strong> 7 / 3 / 2026  </p>
+<p><strong>المادة:</strong> استرجاع المعلومات — Information Retrieval</p>
+<p><strong>مدرّس النظري:</strong> د. أُبي صندوق</p>
+<p><strong>مدرّسو العملي:</strong> م. مروة الداية · م. سليمى المحايري</p>
+<p><strong>تاريخ التسليم:</strong> 7 / 3 / 2026</p>
+<p><strong>لغة العمل:</strong> Python</p>
 <br>
 <hr>
 <br>
-<h2>أعضاء الفريق وتوزيع العمل</h2>
+<h2>توزيع العمل بين أعضاء المجموعة</h2>
 <br>
 <tr><th>العضو</th><th>المهمة</th></tr>
 <table><thead>
 </thead><tbody>
 <tr><td>العضو 1</td><td>تحميل البيانات · خدمة المعالجة المسبقة (:8001)</td></tr>
-<tr><td>العضو 2</td><td>خدمة الفهرسة (:8002)</td></tr>
+<tr><td>العضو 2</td><td>خدمة الفهرسة + قاعدة بيانات الوثائق MongoDB (:8002)</td></tr>
 <tr><td>العضو 3</td><td>نماذج الاسترجاع المتفرقة — TF-IDF · BM25 (:8003)</td></tr>
-<tr><td>العضو 4</td><td>نماذج الاسترجاع الكثيفة — BERT · Word2Vec · Hybrid (:8003)</td></tr>
-<tr><td>العضو 5</td><td>بوابة الـ API · خدمة التقييم (:8000, :8004)</td></tr>
-<tr><td>العضو 6</td><td>تحسين الاستفسارات · واجهة المستخدم (:8005, :5173)</td></tr>
-<tr><td>العضو 7</td><td>الميزات الإضافية (:8007–:8014)</td></tr>
+<tr><td>العضو 4</td><td>نماذج الاسترجاع الكثيفة والهجينة — BERT · Word2Vec · Hybrid (:8003)</td></tr>
+<tr><td>العضو 5</td><td>بوّابة الـ API · خدمة الترتيب والتقييم (:8000, :8004)</td></tr>
+<tr><td>العضو 6</td><td>تحسين الاستعلام · واجهة المستخدم (:8005, :5173)</td></tr>
+<tr><td>العضو 7</td><td>الميزات الإضافية (:8006–:8014)</td></tr>
 </tbody></table>
+<br>
+<blockquote><strong>طريقة قراءة التقرير:</strong> كل بند مكتوب بالصيغة: <strong>الفكرة</strong> ثم <strong>طريقة التنفيذ</strong> ثم <strong>مقطع الكود</strong> المنفِّذ له (مع اسم الملف للرجوع/لقطة الشاشة).</blockquote>
 <br>
 <hr>
 <br>
 <h2>الفهرس</h2>
 <br>
 <ol>
-<li>المقدمة</li>
 <li>وصف مجموعات البيانات</li>
+<li>معمارية النظام (SOA)</li>
+<li>تخزين الوثائق في قاعدة بيانات (MongoDB)</li>
 <li>المعالجة المسبقة للبيانات</li>
-<li>الفهرسة</li>
-<li>معالجة الاستفسارات</li>
-<li>تحسين الاستفسارات</li>
-<li>نماذج الاسترجاع والمطابقة</li>
-<li>معمارية النظام الموجهة نحو الخدمات (SOA)</li>
+<li>الفهرسة (Indexing)</li>
+<li>تمثيل الوثائق (TF-IDF · BM25 · Embedding · Hybrid)</li>
+<li>معالجة الاستعلام</li>
+<li>تحسين الاستعلام (Query Refinement)</li>
+<li>المطابقة وترتيب النتائج + القراءة بالـ ID</li>
 <li>تقييم النظام</li>
 <li>الميزات الإضافية</li>
 <li>واجهة المستخدم</li>
-<li>الاستنتاجات</li>
-<li>المراجع</li>
+<li>التشغيل بدون إنترنت (Offline)</li>
+<li>الخاتمة والمراجع</li>
 </ol>
 <br>
 <hr>
 <br>
-<h2>1. المقدمة</h2>
+<h2>1. وصف مجموعات البيانات</h2>
 <br>
-<p>يهدف هذا المشروع إلى بناء نظام متكامل لاسترجاع المعلومات (Information Retrieval System) قادر على معالجة استفسارات المستخدمين باللغة الطبيعية واسترجاع الوثائق ذات الصلة من مجموعتَي بيانات ضخمتين تضمان أكثر من 770,000 وثيقة.</p>
+<p>بُني النظام على <strong>مجموعتَي بيانات</strong> من معيار <a href="https://ir-datasets.com">ir-datasets</a> — كما يشترط المشروع (مجموعتان لا واحدة، وكلٌّ منها > 200K وثيقة، وتحوي qrels واستعلامات اختبار).</p>
 <br>
-<p>يُطبَّق النظام باستخدام <strong>معمارية الخدمات (SOA — Service-Oriented Architecture)</strong> حيث يُقسَّم إلى 14 خدمة مستقلة تتواصل عبر واجهات HTTP REST، مما يضمن قابلية التوسع والصيانة وإعادة الاستخدام.</p>
-<br>
-<p>تدعم الأنظمة المُطوَّرة طيفاً واسعاً من تقنيات الاسترجاع، بدءاً من النماذج التقليدية مثل TF-IDF وBM25، مروراً بنماذج التضمين الكثيف (BERT · Word2Vec)، وصولاً إلى النماذج الهجينة والميزات المتقدمة كالاسترجاع المعزز بالتوليد (RAG) والعوامل الذكية (Agents).</p>
-<br>
-<hr>
-<br>
-<h2>2. وصف مجموعات البيانات</h2>
-<br>
-<h3>2.1 مجموعة بيانات Quora (قاعدة البيانات الأولى)</h3>
-<br>
-<tr><th>الخاصية</th><th>القيمة</th></tr>
+<tr><th>الخاصية</th><th>Quora</th><th>FEVER</th></tr>
 <table><thead>
 </thead><tbody>
-<tr><td><strong>المصدر</strong></td><td>BEIR Benchmark — ir-datasets</td></tr>
-<tr><td><strong>عدد الوثائق</strong></td><td>522,931 وثيقة</td></tr>
-<tr><td><strong>عدد الاستفسارات</strong></td><td>10,000 استفسار</td></tr>
-<tr><td><strong>نوع المحتوى</strong></td><td>أسئلة وأجوبة من منصة Quora</td></tr>
-<tr><td><strong>صيغة الـ qrels</strong></td><td>أزواج (query_id, doc_id, relevance)</td></tr>
-<tr><td><strong>نوع الصلة</strong></td><td>ثنائي (0 = غير ذي صلة، 1 = ذو صلة)</td></tr>
+<tr><td>المعرّف</td><td><code>beir/quora/test</code></td><td><code>beir/fever/test</code></td></tr>
+<tr><td>عدد الوثائق المفهرسة</td><td><strong>522,931</strong></td><td><strong>250,000</strong> (عيّنة من 5.4M)</td></tr>
+<tr><td>نوع المحتوى</td><td>أسئلة وأجوبة</td><td>ادعاءات للتحقق من وقائع</td></tr>
+<tr><td>qrels / استعلامات اختبار</td><td>✅</td><td>✅</td></tr>
+<tr><td>نوع الصلة</td><td>ثنائي (0/1)</td><td>ثنائي (0/1)</td></tr>
 </tbody></table>
 <br>
-<p><strong>سبب الاختيار:</strong> تحتوي على استفسارات طبيعية باللغة الإنجليزية تُمثّل نمط استخدام حقيقي، وتوفر qrels كاملة تُمكّن من حساب مقاييس التقييم بدقة.</p>
+<p><strong>منهجية عيّنة FEVER:</strong> المجموعة الكاملة 5.4M وثيقة. لضمان تقييم سليم، فُهرست أولاً <strong>كل</strong> الوثائق المحكَّمة في qrels ثم استُكملت العيّنة إلى 250K — وإلا انهارت مقاييس التقييم إلى ~0.</p>
 <br>
-<h3>2.2 مجموعة بيانات FEVER (قاعدة البيانات الثانية)</h3>
-<br>
-<tr><th>الخاصية</th><th>القيمة</th></tr>
-<table><thead>
-</thead><tbody>
-<tr><td><strong>المصدر</strong></td><td>BEIR Benchmark — ir-datasets (<code>beir/fever/test</code>)</td></tr>
-<tr><td><strong>عدد الوثائق المفهرسة</strong></td><td>250,000 وثيقة (عينة من 5.4M مقالة Wikipedia)</td></tr>
-<tr><td><strong>عدد الاستفسارات</strong></td><td>6,666 استفسار اختبار مع qrels</td></tr>
-<tr><td><strong>نوع المحتوى</strong></td><td>ادعاءات للتحقق من الوقائع (Fact Verification)</td></tr>
-<tr><td><strong>نوع الصلة</strong></td><td>ثنائي (0/1)</td></tr>
-</tbody></table>
-<br>
-<p><strong>منهجية أخذ العينة:</strong> المجموعة الكاملة 5.4M وثيقة، ولضمان صحة التقييم فُهرست أولاً <strong>كل</strong> الوثائق المحكَّمة في qrels (7,937 وثيقة — تغطية 100%) ثم استُكملت العينة إلى 250K وثيقة. بهذا تبقى المجموعة فوق حد الـ 200K المطلوب مع تقييم سليم.</p>
-<br>
-<p><strong>سبب الاختيار:</strong> تختلف طبيعتها عن Quora — الاستفسارات ادعاءات وليست أسئلة، والوثائق مقالات موسوعية طويلة وليست أسئلة قصيرة، مما يُظهر قدرة النظام على التعامل مع أنماط محتوى واستفسار متنوعة.</p>
-<br>
-<blockquote>⚠️ <strong>ملاحظة:</strong> مجموعة بيانات Antique مُستبعدة بموجب متطلبات المشروع.</blockquote>
+<blockquote>مجموعة <strong>Antique ممنوعة</strong> بموجب المتطلبات ولم تُستخدم.</blockquote>
 <br>
 <hr>
 <br>
-<h2>3. المعالجة المسبقة للبيانات</h2>
+<h2>2. معمارية النظام (SOA — Service-Oriented Architecture)</h2>
 <br>
-<h3>3.1 خدمة المعالجة المسبقة (:8001)</h3>
+<p><strong>الفكرة:</strong> تقسيم النظام إلى خدمات مستقلة، كلٌّ مسؤولة عن مهمة واحدة، قابلة للتشغيل والاختبار منفصلةً، تتواصل عبر <strong>HTTP REST</strong> فقط من خلال بوّابة (Gateway).</p>
 <br>
-<p>تُعالَج جميع الوثائق والاستفسارات عبر pipeline موحَّد يضمن التوافق بين تمثيل الوثائق وتمثيل الاستفسارات.</p>
-<br>
-<h3>3.2 خطوات المعالجة</h3>
-<br>
-<pre><code>
-النص الخام
-    │
-    ▼
-[1] التطبيع (Normalization)
-    - تحويل إلى أحرف صغيرة (lowercase)
-    - إزالة علامات الترقيم والأرقام
-    - معالجة المسافات الزائدة
-    │
-    ▼
-[2] إزالة كلمات التوقف (Stopword Removal)
-    - قائمة NLTK الإنجليزية (179 كلمة)
-    - كلمات شائعة لا تُضيف معنى (the, is, at, ...)
-    │
-    ▼
-[3] التجذير / الاشتقاق (Stemming)
-    - خوارزمية Porter Stemmer (الافتراضية)
-    - أو Snowball Stemmer (أكثر دقة)
-    - مثال: running → run, studies → studi
-    │
-    ▼
-[4] الإرجاع إلى الجذر (Lemmatization) — اختياري
-    - يستخدم نموذج spaCy (en_core_web_sm)
-    - مثال: better → good, running → run
-    - أكثر دقة من الـ Stemming لكنه أبطأ
-    │
-    ▼
-النص المُعالَج الجاهز للفهرسة
-</code></pre>
-<br>
-<h3>3.3 مثال تطبيقي</h3>
-<br>
-<tr><th>المرحلة</th><th>النص</th></tr>
-<table><thead>
-</thead><tbody>
-<tr><td>النص الأصلي</td><td>"The running dogs are faster than walking cats!"</td></tr>
-<tr><td>بعد التطبيع</td><td>"the running dogs are faster than walking cats"</td></tr>
-<tr><td>بعد إزالة Stop Words</td><td>"running dogs faster walking cats"</td></tr>
-<tr><td>بعد الـ Stemming</td><td>"run dog faster walk cat"</td></tr>
-<tr><td>بعد الـ Lemmatization</td><td>"run dog fast walk cat"</td></tr>
-</tbody></table>
-<br>
-<hr>
-<br>
-<h2>4. الفهرسة</h2>
-<br>
-<h3>4.1 خدمة الفهرسة (:8002)</h3>
-<br>
-<p>تبني خدمة الفهرسة وتُخزّن أربعة أنواع من الفهارس لكل مجموعة بيانات، إضافةً إلى مخزن الوثائق.</p>
-<br>
-<h3>4.2 أنواع الفهارس المبنية</h3>
-<br>
-<h4>أ) الفهرس المقلوب (Inverted Index)</h4>
-<br>
-<p>يُعدّ الفهرس المقلوب البنية الأساسية لأنظمة استرجاع المعلومات. يُربط كل مصطلح بقائمة الوثائق التي يظهر فيها مع تكراره.</p>
-<br>
-<pre><code>
-مثال:
-"retrieval" → [(doc_1, tf=3), (doc_5, tf=1), (doc_12, tf=2)]
-"information" → [(doc_1, tf=2), (doc_3, tf=4), (doc_7, tf=1)]
-</code></pre>
-<br>
-<p><strong>الحجم التقديري:</strong> يُخزَّن على القرص كـ <code>inverted.pkl</code></p>
-<br>
-<h4>ب) مصفوفة TF-IDF (TF-IDF Matrix)</h4>
-<br>
-<p>تُمثّل كل وثيقة كمتجه في فضاء المصطلحات باستخدام أوزان TF-IDF:</p>
-<br>
-<p>$$TF\text{-}IDF(t, d) = TF(t,d) \times \log\frac{N}{df(t)}$$</p>
-<br>
-<ul>
-<li><strong>TF(t,d):</strong> تكرار المصطلح t في الوثيقة d</li>
-<li><strong>N:</strong> إجمالي عدد الوثائق</li>
-<li><strong>df(t):</strong> عدد الوثائق التي تحتوي المصطلح t</li>
-</ul>
-<br>
-<p><strong>التنفيذ:</strong> <code>sklearn.feature_extraction.text.TfidfVectorizer</code>  </p>
-<p><strong>التخزين:</strong> <code>tfidf.matrix.npz</code> (مصفوفة متفرقة) + <code>tfidf.meta.pkl</code></p>
-<br>
-<h4>ج) فهرس BM25</h4>
-<br>
-<p>يُخزَّن النموذج المُدرَّب كاملاً لاسترجاع سريع:</p>
-<br>
-<p><strong>المعادلة:</strong></p>
-<tr><th>$$BM25(q,d) = \sum_{t \in q} IDF(t) \cdot \frac{TF(t,d) \cdot (k_1+1)}{TF(t,d) + k_1 \cdot (1 - b + b \cdot \frac{</th><th>d</th><th>}{avgdl})}$$</th></tr>
-<br>
-<p><strong>القيم الافتراضية:</strong> k₁ = 1.5، b = 0.75  </p>
-<p><strong>التخزين:</strong> <code>bm25.pkl</code></p>
-<br>
-<h4>د) فهرس المتجهات (FAISS)</h4>
-<br>
-<p>يُخزّن تضمينات الجمل (Sentence Embeddings) في قاعدة بيانات متجهية سريعة للبحث التقريبي:</p>
-<br>
-<ul>
-<li><strong>النموذج المستخدم:</strong> <code>sentence-transformers/all-MiniLM-L6-v2</code> (384 بُعد)</li>
-<li><strong>نوع الفهرس:</strong> <code>IndexFlatIP</code> (Inner Product — Cosine Similarity)</li>
-<li><strong>التخزين:</strong> ملف <code>.faiss</code></li>
-</ul>
-<br>
-<h4>هـ) مخزن الوثائق (Document Store)</h4>
-<br>
-<p>يُخزّن عنوان وملخص كل وثيقة للعرض السريع في الواجهة دون الحاجة لإعادة القراءة من المصدر.</p>
-<br>
-<hr>
-<br>
-<h2>5. معالجة الاستفسارات</h2>
-<br>
-<h3>5.1 مبدأ التوافق</h3>
-<br>
-<p>يُعالَج الاستفسار بـ <strong>نفس pipeline</strong> المستخدم في معالجة الوثائق أثناء الفهرسة، مما يضمن التوافق التام في الفضاء التمثيلي.</p>
-<br>
-<pre><code>
-استفسار المستخدم: "What causes climate change?"
-         │
-         ▼ نفس pipeline الوثائق
-"cause climat chang"  ← بعد المعالجة
-         │
-         ▼ تمثيل المتجه بنفس طريقة الوثائق
-يُطابَق مع الوثائق المُفهرَسة
-</code></pre>
-<br>
-<h3>5.2 تنفيذ التوافق التمثيلي</h3>
-<br>
-<tr><th>نموذج الاسترجاع</th><th>تمثيل الاستفسار</th><th>تمثيل الوثيقة</th></tr>
-<table><thead>
-</thead><tbody>
-<tr><td>TF-IDF + VSM</td><td>متجه TF-IDF</td><td>متجه TF-IDF</td></tr>
-<tr><td>BM25</td><td>tokens نصية</td><td>tokens مُفهرسة</td></tr>
-<tr><td>BERT</td><td>تضمين Sentence-BERT</td><td>تضمين Sentence-BERT</td></tr>
-<tr><td>Word2Vec</td><td>متوسط متجهات الكلمات</td><td>متوسط متجهات الكلمات</td></tr>
-</tbody></table>
-<br>
-<hr>
-<br>
-<h2>6. تحسين الاستفسارات</h2>
-<br>
-<h3>6.1 خدمة تحسين الاستفسارات (:8005)</h3>
-<br>
-<p>توفر ثلاث آليات لتحسين جودة الاستفسار وزيادة دقة النتائج.</p>
-<br>
-<h3>6.2 تصحيح الأخطاء الإملائية (Spell Correction)</h3>
-<br>
-<p>يستخدم مكتبة <code>pyspellchecker</code> لاكتشاف وتصحيح الأخطاء الإملائية في الاستفسار.</p>
-<br>
-<p><strong>مثال:</strong></p>
-<pre><code>
-الإدخال:  "infomation retrievl systm"
-الإخراج: "information retrieval system"
-المُصحَّح: ["infomation", "retrievl", "systm"]
-</code></pre>
-<br>
-<h3>6.3 توسيع المرادفات (Synonym Expansion)</h3>
-<br>
-<p>يستخدم قاموس WordNet من مكتبة NLTK لإضافة مرادفات المصطلحات وتوسيع نطاق الاسترجاع.</p>
-<br>
-<p><strong>مثال:</strong></p>
-<pre><code>
-الاستفسار الأصلي: "fast computer"
-بعد التوسيع:  "fast quick rapid computer machine processor"
-</code></pre>
-<br>
-<h3>6.4 اقتراح الاستفسارات (Query Suggestions)</h3>
-<br>
-<p>يحتفظ النظام بسجل الاستفسارات السابقة ويقترح استفسارات مشابهة عند بدء الكتابة (Autocomplete).</p>
-<br>
-<hr>
-<br>
-<h2>7. نماذج الاسترجاع والمطابقة</h2>
-<br>
-<h3>7.1 خدمة الاسترجاع (:8003)</h3>
-<br>
-<p>تُوفّر الخدمة ستة نماذج للاسترجاع:</p>
-<br>
-<h3>7.2 نموذج فضاء المتجهات مع TF-IDF (VSM)</h3>
-<br>
-<p><strong>المبدأ:</strong> يُمثَّل كل من الاستفسار والوثائق كمتجهات في فضاء المصطلحات، وتُقاس الصلة بـ Cosine Similarity.</p>
-<br>
-<tr><th>$$\cos(\theta) = \frac{\vec{q} \cdot \vec{d}}{</th><th>\vec{q}</th><th>\cdot</th><th>\vec{d}</th><th>}$$</th></tr>
-<br>
-<p><strong>المزايا:</strong> سرعة عالية، بساطة التنفيذ  </p>
-<p><strong>العيوب:</strong> لا يُراعي ترتيب الكلمات أو السياق</p>
-<br>
-<h3>7.3 نموذج BM25</h3>
-<br>
-<p><strong>المبدأ:</strong> تحسين على نموذج TF الكلاسيكي مع ضبط تشبع المصطلح وتطبيع طول الوثيقة.</p>
-<br>
-<p><strong>المعاملات القابلة للضبط من واجهة المستخدم:</strong></p>
-<ul>
-<li><strong>k₁</strong> (0.5 — 3.0): يتحكم في تشبع تكرار المصطلح</li>
-</ul>
-<p>  - قيمة منخفضة: التكرار المرتفع لا يُعطي ميزة كبيرة</p>
-<p>  - قيمة مرتفعة: التكرار المرتفع يزيد الدرجة بشكل أكبر</p>
-<ul>
-<li><strong>b</strong> (0 — 1.0): يتحكم في تطبيع طول الوثيقة</li>
-</ul>
-<p>  - b = 0: لا تطبيع (طول الوثيقة لا يؤثر)</p>
-<p>  - b = 1: تطبيع كامل (تُفضَّل الوثائق القصيرة)</p>
-<br>
-<h3>7.4 تضمينات BERT (Dense Retrieval)</h3>
-<br>
-<p><strong>المبدأ:</strong> تُحوَّل الوثائق والاستفسارات إلى متجهات كثيفة (Dense Vectors) باستخدام نموذج Sentence-BERT، ثم يُبحث عن أقرب الجيران بـ FAISS.</p>
-<br>
-<p><strong>النموذج:</strong> <code>sentence-transformers/all-MiniLM-L6-v2</code>  </p>
-<p><strong>الأبعاد:</strong> 384  </p>
-<p><strong>طريقة التشابه:</strong> Cosine Similarity عبر Inner Product  </p>
-<br>
-<p><strong>المزايا:</strong> يفهم المعنى الدلالي والسياق  </p>
-<p><strong>العيوب:</strong> أبطأ، يحتاج بناء FAISS index مسبقاً</p>
-<br>
-<h3>7.5 تضمينات Word2Vec</h3>
-<br>
-<p><strong>المبدأ:</strong> يُمثَّل كل استفسار ووثيقة كمتوسط متجهات الكلمات المُدرَّبة بـ Word2Vec (gensim).</p>
-<br>
-<tr><th>$$\vec{d} = \frac{1}{</th><th>d</th><th>} \sum_{w \in d} \vec{w}$$</th></tr>
-<br>
-<h3>7.6 النموذج الهجين التسلسلي (Hybrid Serial)</h3>
-<br>
-<p><strong>المبدأ:</strong> يعمل على مرحلتين:</p>
-<ol>
-<li><strong>المرحلة 1 — Recall عالي:</strong> يسترجع BM25 أفضل N مرشح (N = 100)</li>
-<li><strong>المرحلة 2 — Precision عالي:</strong> يُعيد BERT ترتيب المرشحين بناءً على التشابه الدلالي</li>
-</ol>
-<br>
-<pre><code>
-BM25(q) → top-100 candidates
-              │
-              ▼
-         BERT re-rank
-              │
-              ▼
-         top-K results
-</code></pre>
-<br>
-<p><strong>الفائدة:</strong> يجمع سرعة BM25 مع دقة BERT</p>
-<br>
-<h3>7.7 النموذج الهجين المتوازي (Hybrid Parallel — RRF)</h3>
-<br>
-<p><strong>المبدأ:</strong> يُشغِّل ثلاثة نماذج بالتوازي ويدمج نتائجها باستخدام <strong>Reciprocal Rank Fusion (RRF)</strong>.</p>
-<br>
-<p>$$RRF(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$</p>
-<br>
-<p>حيث k = 60 (ثابت يُخفّف من تأثير المراتب العليا)</p>
-<br>
-<p><strong>النماذج المستخدمة:</strong> TF-IDF + BM25 + BERT  </p>
-<p><strong>الفائدة:</strong> يُقلّل من مخاطر فشل نموذج واحد ويجمع نقاط قوة النماذج الثلاثة</p>
-<br>
-<hr>
-<br>
-<h2>8. معمارية النظام الموجهة نحو الخدمات (SOA)</h2>
-<br>
-<h3>8.1 مبدأ SOA المُطبَّق</h3>
-<br>
-<p>صُمِّم النظام وفق مبادئ SOA الكاملة:</p>
-<br>
-<tr><th>المبدأ</th><th>التطبيق في النظام</th></tr>
-<table><thead>
-</thead><tbody>
-<tr><td><strong>الاستقلالية (Loose Coupling)</strong></td><td>كل خدمة تعمل على منفذ مستقل ولا تشارك كوداً في وقت التشغيل</td></tr>
-<tr><td><strong>مسؤولية واحدة (Single Responsibility)</strong></td><td>Indexing ≠ Retrieval ≠ Ranking — كل خدمة تملك domain واحداً</td></tr>
-<tr><td><strong>قابلية الاختبار المستقل</strong></td><td>كل خدمة تملك <code>/health</code> endpoint ويمكن تشغيلها منفردةً</td></tr>
-<tr><td><strong>قابلية التوسع (Scalability)</strong></td><td>يمكن تشغيل نسخ متعددة من أي خدمة خلف Load Balancer</td></tr>
-<tr><td><strong>إعادة الاستخدام (Reusability)</strong></td><td>Preprocessing و Indexing تُستدعيان من RAG و Agents و Crawling</td></tr>
-<tr><td><strong>التواصل عبر معيار مفتوح</strong></td><td>HTTP REST + JSON بين جميع الخدمات</td></tr>
-</tbody></table>
-<br>
-<h3>8.2 قائمة الخدمات الكاملة</h3>
+<p><strong>طريقة التنفيذ:</strong> 15 خدمة FastAPI مستقلة + واجهة React. كل خدمة لها <code>main.py</code> و<code>requirements.txt</code> و<code>Dockerfile</code> خاص بها، وتُشغَّل بـ <code>uvicorn main:app</code>.</p>
 <br>
 <tr><th>الخدمة</th><th>المنفذ</th><th>المسؤولية</th></tr>
 <table><thead>
 </thead><tbody>
-<tr><td>API Gateway</td><td>8000</td><td>بوابة مركزية — يوجّه جميع الطلبات، يُنسّق الاتصالات بين الخدمات</td></tr>
-<tr><td>Preprocessing</td><td>8001</td><td>معالجة نصية: تطبيع، إزالة Stop Words، Stem، Lemmatize</td></tr>
-<tr><td>Indexing</td><td>8002</td><td>بناء وخدمة الفهارس + مخزن الوثائق</td></tr>
-<tr><td>Retrieval</td><td>8003</td><td>جميع نماذج الاسترجاع (6 نماذج)</td></tr>
-<tr><td>Ranking & Eval</td><td>8004</td><td>حساب MAP، Recall، P@10، nDCG</td></tr>
-<tr><td>Query Refinement</td><td>8005</td><td>تحسين الاستفسارات (Spell + Synonyms + Suggestions)</td></tr>
-<tr><td>Clustering</td><td>8006</td><td>تجميع نتائج البحث بـ K-Means</td></tr>
-<tr><td>Multilingual</td><td>8007</td><td>استرجاع متعدد اللغات (50+ لغة)</td></tr>
-<tr><td>Topic Detection</td><td>8008</td><td>اكتشاف المواضيع بـ LDA</td></tr>
-<tr><td>Personalization</td><td>8009</td><td>تخصيص النتائج بناءً على ملف المستخدم</td></tr>
-<tr><td>LTR</td><td>8010</td><td>التعلم للترتيب بـ GradientBoosting</td></tr>
-<tr><td>Crawling</td><td>8011</td><td>زاحف ويب غير متزامن + فهرسة تلقائية</td></tr>
-<tr><td>Distributed IR</td><td>8012</td><td>استرجاع موزع على شظايا متعددة</td></tr>
-<tr><td>RAG</td><td>8013</td><td>الاسترجاع المعزز بالتوليد (flan-t5-small)</td></tr>
-<tr><td>Agents</td><td>8014</td><td>عوامل البحث الذكي المستقل</td></tr>
+<tr><td>Gateway</td><td>8000</td><td>تنسيق الطلبات بين الخدمات</td></tr>
+<tr><td>Preprocessing</td><td>8001</td><td>تطبيع/تجذير النصوص</td></tr>
+<tr><td>Indexing</td><td>8002</td><td>الفهارس + قاعدة بيانات الوثائق</td></tr>
+<tr><td>Retrieval</td><td>8003</td><td>نماذج الاسترجاع الستة</td></tr>
+<tr><td>Ranking & Evaluation</td><td>8004</td><td>الترتيب والمقاييس</td></tr>
+<tr><td>Query Refinement</td><td>8005</td><td>تصحيح/توسيع الاستعلام</td></tr>
+<tr><td>Clustering · Multilingual · Topic · Personalization · LTR · Crawling · Distributed · RAG · Agents</td><td>8006–8014</td><td>الميزات الإضافية</td></tr>
 </tbody></table>
 <br>
-<h3>8.3 تدفق طلب البحث الاعتيادي</h3>
+<p><strong>طريقة التواصل (مثال من بوّابة الـ API):</strong> الخدمات لا تستدعي بعضها مباشرة، بل عبر طلبات HTTP غير متزامنة:</p>
 <br>
 <pre><code>
-المستخدم يكتب استفساراً
-         │
-         ▼
-   الواجهة (Frontend :5173)
-         │  POST /search/  {query, dataset, model}
-         ▼
-   بوابة الـ API (:8000)
-         │
-         ├──► [1] Query Refinement (:8005)
-         │         تصحيح إملائي + توسيع مرادفات (اختياري)
-         │
-         ├──► [2] Preprocessing (:8001)
-         │         تطبيع + Stemming للاستفسار
-         │
-         ├──► [3] Retrieval (:8003)
-         │         ترتيب أفضل K وثيقة
-         │
-         └──► [4] Indexing (:8002)
-                   جلب العنوان + المقتطف لكل نتيجة
-         │
-         ▼
-   البوابة تجمع الاستجابة
-         │
-         ▼
-   الواجهة تعرض النتائج
+# services/gateway/routers/search.py
+resp = await client.post(
+    f"{RETRIEVAL_URL}/search",
+    json={"query": processed_query, "dataset": req.dataset,
+          "model": req.model, "top_k": req.top_k},
+    timeout=30.0,
+)
+</code></pre>
+<br>
+<blockquote>المخطط المعماري الكامل في <code>docs/architecture.md</code>.</blockquote>
+<br>
+<hr>
+<br>
+<h2>3. تخزين الوثائق في قاعدة بيانات (MongoDB)</h2>
+<br>
+<p><strong>الفكرة:</strong> نواتج المعالجة والفهرسة تُحفظ ملفاتٍ، أمّا <strong>النص الأصلي (غير المنضّف) للوثائق فيُخزَّن في قاعدة بيانات</strong>، ويُقرأ <strong>بالـ ID</strong> لحظة الاستعلام عند عرض أعلى النتائج — لقراءة سريعة ولعرض الوثيقة الأصلية لا المعالَجة.</p>
+<br>
+<p><strong>طريقة التنفيذ:</strong> صنف <code>MongoDocumentStore</code> يخزّن كل مجموعة في collection (<code>docs_<dataset></code>)، حيث <code>_id = doc_id</code>، والحقل <code>text</code> هو النص الأصلي. القراءة الدفعية بالـ ID تتم بجولة واحدة عبر <code>$in</code>.</p>
+<br>
+<pre><code>
+# services/indexing/indexes/mongo_document_store.py
+class MongoDocumentStore:
+    def __init__(self, dataset, uri=None, db_name=None):
+        from pymongo import MongoClient
+        self._client = MongoClient(uri or "mongodb://localhost:27017",
+                                   serverSelectionTimeoutMS=3000)
+        self._client.admin.command("ping")
+        self._col = self._client[db_name or "ir_system"][f"docs_{dataset}"]
+
+    def add_many(self, docs):                       # كتابة دفعية (upsert)
+        from pymongo import ReplaceOne
+        ops = [ReplaceOne({"_id": d["doc_id"]},
+                          {"_id": d["doc_id"], "text": d["text"], "title": d.get("title","")},
+                          upsert=True) for d in docs]
+        if ops: self._col.bulk_write(ops, ordered=False)
+
+    def get_many(self, doc_ids):                    # قراءة بالـ ID لأعلى K وثيقة
+        cur = self._col.find({"_id": {"$in": list(doc_ids)}})
+        return {d["_id"]: {"text": d.get("text",""), "title": d.get("title","")} for d in cur}
+</code></pre>
+<br>
+<p>تُحمَّل الوثائق إلى القاعدة عبر سكربت الترحيل <code>data/migrate_to_mongo.py</code>، ويختار النظام الواجهة الخلفية عبر متغيّر بيئة (<code>DOC_STORE_BACKEND=mongo</code>، مع رجوع آمن لملف <code>store.pkl</code> إن تعذّر الاتصال):</p>
+<br>
+<pre><code>
+# services/indexing/main.py
+DOC_STORE_BACKEND = os.getenv("DOC_STORE_BACKEND", "mongo").lower()
+
+def _make_store(dataset):
+    if DOC_STORE_BACKEND == "mongo":
+        try:
+            from indexes.mongo_document_store import MongoDocumentStore
+            return MongoDocumentStore(dataset)
+        except Exception as e:
+            logger.warning(f"[{dataset}] MongoDB unavailable ({e}); using pickle store")
+    return DocumentStore()
 </code></pre>
 <br>
 <hr>
 <br>
-<h2>9. تقييم النظام</h2>
+<h2>4. المعالجة المسبقة للبيانات (Pre-Processing)</h2>
 <br>
-<h3>9.1 منهجية التقييم</h3>
+<p><strong>الفكرة:</strong> توحيد تمثيل النصوص قبل الفهرسة، وتطبيق <strong>نفس</strong> المعالجة على الاستعلام لاحقاً لضمان التوافق.</p>
 <br>
-<p>يُقيَّم النظام باستخدام مجموعات الاختبار الرسمية (qrels) من معيار BEIR على <strong>كلتا المجموعتين</strong>: Quora (522K وثيقة) و FEVER (250K وثيقة).</p>
+<p><strong>طريقة التنفيذ:</strong> pipeline قابل للتهيئة يطبّق الخطوات بالترتيب: تطبيع → إزالة كلمات التوقف → تجذير (Porter/Snowball) أو إرجاع للجذر (Lemmatization).</p>
 <br>
-<p><strong>عدد الاستفسارات المُقيَّمة:</strong> 50 استفساراً لكل مجموعة، مع استرجاع حتى 1000 وثيقة لكل استفسار.</p>
-<br>
-<blockquote><strong>ملاحظة منهجية مهمة:</strong> بما أن فهرس FEVER عينة من المجموعة الكاملة، ضمنّا تضمين <strong>كل</strong> الوثائق المحكَّمة في الـ qrels (7,937 وثيقة) داخل الفهرس قبل استكمال العينة إلى 250K. بدون هذا الإجراء تنهار جميع المقاييس إلى الصفر تقريباً بغضّ النظر عن جودة الاسترجاع، لأن الوثائق الصحيحة غير موجودة أصلاً في الفهرس.</blockquote>
-<br>
-<h3>9.2 مقاييس التقييم المستخدمة</h3>
-<br>
-<h4>أ) متوسط الدقة الوسطي (MAP — Mean Average Precision)</h4>
-<br>
-<tr><th>$$MAP = \frac{1}{</th><th>Q</th><th>} \sum_{q \in Q} \frac{1}{R_q} \sum_{k=1}^{n} P(k) \cdot rel(k)$$</th></tr>
-<br>
-<p>يقيس جودة الترتيب الكاملة — يُعاقَب على وضع وثيقة غير ذات صلة في مرتبة مرتفعة.</p>
-<br>
-<h4>ب) الاستدعاء (Recall)</h4>
-<br>
-<tr><th>$$Recall = \frac{</th><th>\text{ذات صلة مسترجعة}</th><th>}{</th><th>\text{كل ذات صلة}</th><th>}$$</th></tr>
-<br>
-<p>يقيس نسبة الوثائق ذات الصلة التي تم استرجاعها من إجمالي الوثائق ذات الصلة الموجودة.</p>
-<br>
-<h4>ج) الدقة عند المرتبة 10 (P@10 — Precision at 10)</h4>
-<br>
-<tr><th>$$P@10 = \frac{</th><th>\text{ذات صلة في أول 10 نتائج}</th><th>}{10}$$</th></tr>
-<br>
-<p>يقيس جودة أول 10 نتائج يراها المستخدم — الأهم من الناحية العملية.</p>
-<br>
-<h4>د) المكسب التراكمي المُخفَّض الموحَّد (nDCG)</h4>
-<br>
-<p>$$nDCG = \frac{DCG}{IDCG}, \quad DCG = \sum_{i=1}^{n} \frac{rel_i}{\log_2(i+1)}$$</p>
-<br>
-<p>يُراعي موقع الوثيقة ذات الصلة — كلما كانت في مرتبة أعلى كلما كان النظام أفضل.</p>
-<br>
-<h3>9.3 نتائج التقييم — مجموعة Quora (النماذج الستة كاملة)</h3>
-<br>
-<tr><th>النموذج</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th></tr>
-<table><thead>
-</thead><tbody>
-<tr><td><strong>TF-IDF (VSM)</strong></td><td>0.6604</td><td>0.9960</td><td>0.118</td><td>0.7833</td></tr>
-<tr><td><strong>BM25</strong></td><td>0.6728</td><td>0.9949</td><td>0.114</td><td>0.7849</td></tr>
-<tr><td><strong>BERT (Dense)</strong></td><td>0.4066</td><td>0.9800</td><td>0.100</td><td>0.5486</td></tr>
-<tr><td><strong>Word2Vec</strong></td><td>0.1564</td><td>0.4169</td><td>0.030</td><td>0.2120</td></tr>
-<tr><td><strong>Hybrid Serial (BM25→BERT)</strong></td><td>0.5637</td><td>0.9698</td><td>0.112</td><td>0.7063</td></tr>
-<tr><td><strong>Hybrid Parallel (RRF)</strong></td><td><strong>0.6899</strong></td><td><strong>0.9960</strong></td><td><strong>0.138</strong></td><td><strong>0.7888</strong></td></tr>
-</tbody></table>
-<br>
-<h3>9.4 نتائج التقييم — مجموعة FEVER (النماذج الستة كاملة)</h3>
-<br>
-<tr><th>النموذج</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th></tr>
-<table><thead>
-</thead><tbody>
-<tr><td><strong>TF-IDF (VSM)</strong></td><td>0.5737</td><td><strong>1.0000</strong></td><td>0.082</td><td>0.6631</td></tr>
-<tr><td><strong>BM25</strong></td><td><strong>0.6724</strong></td><td><strong>1.0000</strong></td><td><strong>0.096</strong></td><td><strong>0.7467</strong></td></tr>
-<tr><td><strong>BERT (Dense)</strong></td><td>0.5756</td><td>0.9000</td><td>0.074</td><td>0.6437</td></tr>
-<tr><td><strong>Word2Vec</strong></td><td>0.0472</td><td>0.4500</td><td>0.006</td><td>0.1029</td></tr>
-<tr><td><strong>Hybrid Serial (BM25→BERT)</strong></td><td>0.6219</td><td>0.9300</td><td>0.088</td><td>0.6986</td></tr>
-<tr><td><strong>Hybrid Parallel (RRF)</strong></td><td>0.6084</td><td><strong>1.0000</strong></td><td><strong>0.096</strong></td><td>0.7021</td></tr>
-</tbody></table>
-<br>
-<h3>9.5 تحليل النتائج ومقارنة النماذج</h3>
-<br>
-<p><strong>على Quora:</strong></p>
-<ul>
-<li><strong>Hybrid Parallel هو الأفضل في كل المقاييس</strong> (MAP=0.6899, P@10=0.138, nDCG=0.7888) — دمج RRF لأربعة نماذج (TF-IDF + BM25 + BERT + Word2Vec) يتفوق على كل نموذج منفرد، وهي النتيجة النظرية المتوقعة من دمج إشارات استرجاع متكاملة (معجمية + دلالية).</li>
-<li>BM25 يتفوق على TF-IDF في MAP وnDCG — يُثبت فعالية تطبيع طول الوثيقة وإشباع تكرار المصطلح.</li>
-<li>BERT وحده أضعف من النماذج المعجمية على Quora لأن الاستفسارات قصيرة شبه مطابقة معجمياً لأسئلة مكررة — التطابق الحرفي كافٍ.</li>
-</ul>
-<br>
-<p><strong>على FEVER:</strong></p>
-<ul>
-<li><strong>BM25 هو الأفضل</strong> (MAP=0.6724) — ادعاءات FEVER تحتوي أسماء كيانات محددة (أشخاص، أفلام، أماكن) والتطابق المعجمي الدقيق حاسم في التحقق من الحقائق.</li>
-<li>BERT يقترب من TF-IDF (0.5756 مقابل 0.5737) ويتفوق عليه في FEVER أكثر من Quora — الفهم الدلالي أنفع مع الادعاءات الطويلة.</li>
-<li>Hybrid Serial (0.6219) يحسّن على BERT المنفرد بتقييد إعادة الترتيب بمرشحي BM25 الأوائل.</li>
-</ul>
-<br>
-<p><strong>Word2Vec الأضعف على المجموعتين</strong> (0.156 / 0.047): متوسط متجهات الكلمات يفقد ترتيب الكلمات والسياق، ولا يميز أسماء الكيانات — نتيجة متوقعة تُبرر أفضلية النماذج السياقية (BERT) في التمثيل الكثيف.</p>
-<br>
-<p><strong>Recall = 1.0 على FEVER</strong> للنماذج المعجمية عند top-1000 — يؤكد سلامة منهجية بناء الفهرس (تغطية كاملة لوثائق الـ qrels).</p>
-<br>
-<h3>9.6 تبرير معاملات BM25 (k1, b)</h3>
-<br>
-<p>اعتمدنا القيم الافتراضية <strong>k1=1.5, b=0.75</strong> مع إتاحة تغييرها لكل استعلام من الواجهة (Sliders):</p>
-<ul>
-<li><strong>k1=1.5:</strong> يوازن إشباع تكرار المصطلح — قيم أعلى تبالغ في مكافأة التكرار، وقيم أدنى تتجاهل تكراره. وثائق المجموعتين قصيرة (أسئلة/مقدمات مقالات) فالتكرار المرتفع نادر.</li>
-<li><strong>b=0.75:</strong> تطبيع جزئي لطول الوثيقة — مناسب لأن تباين الأطوال في Quora وFEVER معتدل؛ b=1.0 كان سيعاقب المقالات الأطول في FEVER بلا مبرر.</li>
-</ul>
-<br>
-<h3>9.7 التقييم قبل وبعد الميزات الإضافية (Query Refinement)</h3>
-<br>
-<p>قارنّا أداء كل نموذج <strong>قبل</strong> تفعيل تحسين الاستفسار و<strong>بعده</strong> (تصحيح إملائي + توسيع مرادفات WordNet) على 50 استفساراً:</p>
-<br>
-<p><strong>مجموعة Quora:</strong></p>
-<br>
-<tr><th>النموذج</th><th>MAP قبل</th><th>MAP بعد</th><th>nDCG قبل</th><th>nDCG بعد</th><th>الأثر</th></tr>
-<table><thead>
-</thead><tbody>
-<tr><td>TF-IDF</td><td>0.9316</td><td>0.6469</td><td>0.8872</td><td>0.6130</td><td>⬇ سلبي</td></tr>
-<tr><td>BM25</td><td>0.9910</td><td>0.7904</td><td>0.9168</td><td>0.7364</td><td>⬇ سلبي</td></tr>
-<tr><td>BERT</td><td>0.3801</td><td>0.2155</td><td>0.4624</td><td>0.2539</td><td>⬇ سلبي</td></tr>
-<tr><td>Word2Vec</td><td>0.1535</td><td>0.0689</td><td>0.1750</td><td>0.0832</td><td>⬇ سلبي</td></tr>
-<tr><td>Hybrid Serial</td><td>0.7530</td><td>0.5496</td><td>0.7466</td><td>0.5294</td><td>⬇ سلبي</td></tr>
-<tr><td>Hybrid Parallel</td><td>0.6667</td><td>0.4727</td><td>0.7315</td><td>0.5230</td><td>⬇ سلبي</td></tr>
-</tbody></table>
-<br>
-<p><strong>مجموعة FEVER:</strong></p>
-<br>
-<tr><th>النموذج</th><th>MAP قبل</th><th>MAP بعد</th><th>nDCG قبل</th><th>nDCG بعد</th><th>الأثر</th></tr>
-<table><thead>
-</thead><tbody>
-<tr><td>TF-IDF</td><td>0.5648</td><td>0.4108</td><td>0.6148</td><td>0.4424</td><td>⬇ سلبي</td></tr>
-<tr><td>BM25</td><td>0.6687</td><td>0.5100</td><td>0.7233</td><td>0.5473</td><td>⬇ سلبي</td></tr>
-<tr><td>BERT</td><td>0.5689</td><td>0.3748</td><td>0.6008</td><td>0.4105</td><td>⬇ سلبي</td></tr>
-<tr><td>Word2Vec</td><td>0.0411</td><td>0.0607</td><td>0.0437</td><td>0.0704</td><td>⬆ إيجابي</td></tr>
-<tr><td>Hybrid Serial</td><td>0.6142</td><td>0.5417</td><td>0.6672</td><td>0.5872</td><td>⬇ سلبي</td></tr>
-<tr><td>Hybrid Parallel</td><td>0.6224</td><td>0.4711</td><td>0.6948</td><td>0.5183</td><td>⬇ سلبي</td></tr>
-</tbody></table>
-<br>
-<p><strong>التحليل:</strong> توسيع المرادفات <strong>يضرّ</strong> بالنماذج القوية على كلتا المجموعتين بشكل متسق. السبب: استفسارات Quora أسئلة قصيرة مصاغة جيداً، وادعاءات FEVER تحتوي أسماء كيانات محددة — وفي الحالتين كل مرادف مُضاف يُخفف وزن الكلمات الأصلية الحاسمة ويُدخل ضوضاء معجمية.</p>
-<br>
-<p>الاستثناء الوحيد هو <strong>Word2Vec على FEVER</strong> (تحسّن طفيف 0.0411 → 0.0607): النموذج ضعيف أصلاً ويعتمد على تطابق دلالي فضفاض، فالمرادفات الإضافية تزيد فرص التقاطع مع الوثائق ذات الصلة دون أن تضرّ نموذجاً دقيقاً أصلاً.</p>
-<br>
-<p>هذه نتيجة علمية مهمة: <strong>تحسين الاستفسار ليس مفيداً دائماً</strong> — فائدته تعتمد على جودة صياغة الاستفسار الأصلي وقوة نموذج الاسترجاع، لذلك جعلناه <strong>خياراً اختيارياً</strong> في الواجهة بدلاً من تفعيله قسرياً، مع إبقاء التصحيح الإملائي (المفيد للاستفسارات الملوثة بالأخطاء) منفصلاً عن توسيع المرادفات.</p>
-<br>
-<blockquote>ملاحظة: قيم MAP في هذا الجدول أعلى من جدول 9.3 لأن هذا التقييم يستخدم top-10 (سيناريو مستخدم حقيقي) بينما جدول 9.3 يستخدم top-1000 (تقييم استدعاء كامل).</blockquote>
+<pre><code>
+# services/preprocessing/processors/pipeline.py
+class PreprocessingPipeline:
+    def __init__(self, use_stemming=True, use_lemmatization=False, stemmer_algo="porter"):
+        self._steps = [Normalizer(), StopwordRemover()]
+        if use_lemmatization:
+            self._steps.append(Lemmatizer())
+        elif use_stemming:
+            self._steps.append(Stemmer(algorithm=stemmer_algo))
+
+    def process(self, text: str) -&gt; str:
+        for step in self._steps:
+            text = step.process(text)
+        return text
+</code></pre>
 <br>
 <hr>
 <br>
-<h2>10. الميزات الإضافية</h2>
+<h2>5. الفهرسة (Indexing)</h2>
 <br>
-<h3>10.1 تجميع الوثائق (Document Clustering) ✅</h3>
+<p><strong>الفكرة:</strong> بناء فهرس مقلوب (Inverted Index) مناسب لكل مجموعة لاسترجاع الوثائق بسرعة وكفاءة.</p>
 <br>
-<p>يُجمَّع نتائج البحث بـ K-Means لمساعدة المستخدم على استيعاب مجموعات كبيرة من النتائج. يُعيَّن تلقائياً عنوان لكل مجموعة بناءً على أكثر المصطلحات شيوعاً.</p>
+<p><strong>طريقة التنفيذ:</strong> يربط كل مصطلح بقائمة أزواج <code>(doc_id, term_frequency)</code>، ويُبنى تزايُدياً ويُحفظ كملف. تُبنى بجانبه فهارس TF-IDF وBM25 ومتجهات FAISS/Word2Vec.</p>
 <br>
-<h3>10.2 الاسترجاع المتعدد اللغات (Multilingual Retrieval) ✅</h3>
+<pre><code>
+# services/indexing/indexes/inverted_index.py
+class InvertedIndex(BaseIndex):
+    def add(self, doc_id: str, text: str) -&gt; None:
+        tokens = text.split()
+        self._doc_lengths[doc_id] = len(tokens)
+        freq = defaultdict(int)
+        for token in tokens:
+            freq[token] += 1
+        for term, tf in freq.items():
+            self._index[term].append((doc_id, tf))
+</code></pre>
 <br>
-<p>يستخدم نموذج <code>paraphrase-multilingual-MiniLM-L12-v2</code> الذي يدعم 50+ لغة. يكتشف النظام لغة الاستفسار تلقائياً ويسترجع وثائق ذات صلة دلالية بصرف النظر عن اللغة.</p>
+<hr>
 <br>
-<p><strong>اللغات المدعومة:</strong> العربية، الإنجليزية، الفرنسية، الألمانية، الإسبانية، الصينية، اليابانية، الكورية، الروسية وغيرها.</p>
+<h2>6. تمثيل الوثائق</h2>
 <br>
-<h3>10.3 اكتشاف المواضيع (Topic Detection) ✅</h3>
+<p>طُبِّقت <strong>كل</strong> طرق التمثيل المطلوبة. جميع النماذج ترث <code>BaseRetriever</code> وتُرجع <code>RetrievalResult(doc_id, score, rank)</code>.</p>
 <br>
-<p>يُطبَّق <strong>Latent Dirichlet Allocation (LDA)</strong> من scikit-learn لاكتشاف المواضيع الكامنة في مجموعة الوثائق. يُمكّن النظام من:</p>
-<ul>
-<li>تدريب نموذج LDA على corpus</li>
-<li>اكتشاف موضوع نص جديد</li>
-<li>استعراض جميع مواضيع مجموعة البيانات</li>
-</ul>
+<h3>6.1 VSM — TF-IDF</h3>
 <br>
-<h3>10.4 التخصيص (Personalization) ✅</h3>
+<p><strong>الفكرة:</strong> تمثيل النصوص متجهاتٍ TF-IDF، والمطابقة بـ <strong>تشابه جيب التمام (Cosine Similarity)</strong>.</p>
 <br>
-<p>يبني النظام ملفاً شخصياً لكل مستخدم بناءً على تاريخ استفساراته والوثائق التي تفاعل معها. يُعاد ترتيب النتائج بمزج 70% درجة الاسترجاع الأصلية + 30% درجة تشابه ملف المستخدم.</p>
+<pre><code>
+# services/retrieval/retrievers/vsm_tfidf.py
+class VSMRetriever(BaseRetriever):
+    def retrieve(self, query, top_k=10):
+        q_vec = self._vectorizer.transform([query])
+        scores = cosine_similarity(q_vec, self._matrix).flatten()
+        top_indices = np.argsort(scores)[::-1][:top_k]
+        return [RetrievalResult(self._doc_ids[i], float(scores[i]), r+1)
+                for r, i in enumerate(top_indices) if scores[i] &gt; 0]
+</code></pre>
 <br>
-<h3>10.5 التعلم للترتيب (LTR — Learning to Rank) ✅</h3>
+<h3>6.2 BM25 (النموذج الاحتمالي)</h3>
 <br>
-<p>يُدرَّب نموذج GradientBoostingRegressor على أزواج (استفسار، وثيقة، درجة صلة) باستخدام 5 features:</p>
-<ol>
-<li>درجة الاسترجاع الأصلية</li>
-<li>طول الوثيقة الموحَّد</li>
-<li>تغطية مصطلحات الاستفسار</li>
-<li>تطابق العنوان</li>
-<li>تحيز الموضع (1/rank)</li>
-</ol>
+<p><strong>الفكرة:</strong> ترتيب احتمالي مع إمكانية <strong>تغيير المعاملات <code>k1</code> و<code>b</code> حسب الاستعلام وقت التنفيذ</strong> (متاح من واجهة المستخدم).</p>
 <br>
-<h3>10.6 زحف الويب (Web Crawling) ✅</h3>
+<pre><code>
+# services/retrieval/retrievers/bm25_retriever.py
+class BM25Retriever(BaseRetriever):
+    def update_params(self, k1, b):                  # إعادة بناء عند تغيير المعاملات
+        if k1 != self._k1 or b != self._b:
+            self._k1, self._b = k1, b
+            self._bm25 = BM25Okapi(self._tokenized_docs, k1=k1, b=b)
+
+    def retrieve(self, query, top_k=10, k1=None, b=None):
+        if k1 is not None or b is not None:
+            self.update_params(k1 or self._k1, b or self._b)
+        scores = self._bm25.get_scores(query.split())
+        top = np.argsort(scores)[::-1][:top_k]
+        return [RetrievalResult(self._doc_ids[i], float(scores[i]), r+1)
+                for r, i in enumerate(top) if scores[i] &gt; 0]
+</code></pre>
 <br>
-<p>زاحف BFS غير متزامن يجمع وثائق من الويب وإضافتها تلقائياً إلى الفهرس. يدعم التحكم في عمق الزحف وعدد الصفحات والتقييد بنفس النطاق.</p>
+<h3>6.3 التمثيل الكثيف (Embedding) — BERT + Word2Vec</h3>
 <br>
-<h3>10.7 الاسترجاع الموزع (Distributed IR) ✅</h3>
+<p><strong>الفكرة:</strong> تمثيل دلالي بالمتجهات الكثيفة. BERT عبر <code>sentence-transformers</code> مع فهرس <strong>FAISS</strong> للبحث السريع، إضافةً إلى Word2Vec.</p>
 <br>
-<p>يُحاكي نظاماً موزعاً بتقسيم المجموعة على شظايا (Shards) والبحث بالتوازي. تُدمج النتائج بـ RRF أو بدمج الدرجات.</p>
+<pre><code>
+# services/retrieval/retrievers/embedding/bert.py
+class BERTRetriever(BaseRetriever):
+    def retrieve(self, query, top_k=10):
+        q_vec = self.encode(query).reshape(1, -1)        # تطبيع + ترميز
+        scores, indices = self._index.search(q_vec, top_k)   # بحث FAISS
+        return [RetrievalResult(self._doc_ids[i], float(scores[0][r]), r+1)
+                for r, i in enumerate(indices[0]) if i != -1]
+</code></pre>
 <br>
-<h3>10.8 الاسترجاع المعزز بالتوليد (RAG) ✅</h3>
+<h3>6.4 التمثيل الهجين — تسلسلي (Serial)</h3>
 <br>
-<p>يدمج الاسترجاع مع توليد النص:</p>
-<ol>
-<li>يسترجع K وثائق ذات صلة</li>
-<li>يبني prompt من الوثائق المسترجعة</li>
-<li>يُولّد إجابة بـ <code>google/flan-t5-small</code></li>
-<li>Fallback إلى الاستخراج المباشر إذا لم يتوفر النموذج</li>
-</ol>
+<p><strong>الفكرة:</strong> نموذج أول يُنتج المرشّحين، ونموذج ثانٍ يُعيد ترتيبهم (BM25 → إعادة ترتيب بـ BERT).</p>
 <br>
-<h3>10.9 عوامل البحث الذكي (IR Agents) ✅</h3>
+<pre><code>
+# services/retrieval/retrievers/hybrid/serial.py
+class HybridSerialRetriever(BaseRetriever):
+    def retrieve(self, query, top_k=10):
+        candidates = self._first.retrieve(query, top_k=self._candidate_k)
+        if hasattr(self._second, "rerank"):
+            return self._second.rerank(query, candidates, top_k=top_k)
+        ...
+</code></pre>
 <br>
-<p>عوامل مستقلة تختار استراتيجية البحث تلقائياً:</p>
+<h3>6.5 التمثيل الهجين — متوازي (Parallel) + دمج النتائج</h3>
 <br>
-<tr><th>الاستراتيجية</th><th>الاستخدام</th><th>الآلية</th></tr>
+<p><strong>الفكرة:</strong> تشغيل عدة نماذج <strong>بالتوازي</strong> ودمج قوائمها بطرق دمج (Fusion) — افتراضياً <strong>Reciprocal Rank Fusion (RRF)</strong> أو الدمج الخطّي. يضمّ نوعَي Embedding (BERT + Word2Vec) معاً.</p>
+<br>
+<pre><code>
+# services/retrieval/retrievers/hybrid/parallel.py
+class HybridParallelRetriever(BaseRetriever):
+    def retrieve(self, query, top_k=10):
+        all_results = [r.retrieve(query, top_k=top_k*2) for r in self._retrievers]
+        if self._fusion == "linear":
+            return linear_combination(all_results, weights=self._weights, top_k=top_k)
+        return reciprocal_rank_fusion(all_results)[:top_k]
+</code></pre>
+<br>
+<pre><code>
+# services/retrieval/retrievers/hybrid/fusion.py — حساب الدرجة النهائية (Scoring)
+def reciprocal_rank_fusion(results_list, k=60):
+    scores = {}
+    for results in results_list:
+        for r in results:
+            scores[r.doc_id] = scores.get(r.doc_id, 0.0) + 1.0 / (k + r.rank)
+    ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+    return [RetrievalResult(doc_id, s, i+1) for i, (doc_id, s) in enumerate(ranked)]
+</code></pre>
+<br>
+<blockquote>يُطبَّق الهجين <strong>مرّتين</strong> (تسلسلي + متوازي) وكلاهما قابل للاختيار من واجهة المستخدم.</blockquote>
+<br>
+<hr>
+<br>
+<h2>7. معالجة الاستعلام (Query Processing)</h2>
+<br>
+<p><strong>الفكرة:</strong> يُعالَج الاستعلام بـ <strong>نفس</strong> تقنيات معالجة الوثائق ويُمثَّل بنفس الطريقة لضمان التوافق بين الاستعلام والوثائق.</p>
+<br>
+<p><strong>طريقة التنفيذ:</strong> قبل الاسترجاع، تستدعي البوّابة خدمة المعالجة المسبقة على نص الاستعلام (نفس التطبيع/التجذير المطبَّق على الوثائق):</p>
+<br>
+<pre><code>
+# services/gateway/routers/search.py
+processed_query = await _preprocess(
+    client, query, req.use_stemming, req.use_lemmatization
+)
+resp = await client.post(f"{RETRIEVAL_URL}/search",
+                         json={"query": processed_query, ...})
+</code></pre>
+<br>
+<hr>
+<br>
+<h2>8. تحسين الاستعلام (Query Refinement)</h2>
+<br>
+<p><strong>الفكرة:</strong> زيادة دقّة النتائج عبر تصحيح الاستعلام إملائياً، توسيعه بالمرادفات، واقتراح استعلامات من سجل البحث.</p>
+<br>
+<pre><code>
+# services/query_refinement/main.py
+@app.post("/refine", response_model=RefineResponse)
+def refine(req: RefineRequest):
+    query, corrections = req.query, []
+    if req.correct_spelling:
+        corrections = _spell_checker.misspelled(query)
+        query = _spell_checker.correct(query)
+    if req.expand_synonyms:
+        query = _expander.expand(query)          # توسيع بالمرادفات (WordNet)
+    if req.record_history:
+        _suggester.record(req.query)             # لاقتراحات لاحقة
+    return RefineResponse(original=req.query, refined=query,
+                          corrections=corrections, expanded=req.expand_synonyms)
+</code></pre>
+<br>
+<hr>
+<br>
+<h2>9. المطابقة وترتيب النتائج + القراءة بالـ ID</h2>
+<br>
+<p><strong>الفكرة:</strong> بعد أن تُرجع النماذج أعلى K معرّفاً (doc_id) ودرجات تشابه، تُقرأ الوثائق <strong>الأصلية بالـ ID من قاعدة البيانات</strong> لعرضها — وهذا هو فصل "الترتيب" عن "جلب النص".</p>
+<br>
+<p><strong>طريقة التنفيذ:</strong> نماذج الاسترجاع لا تحمل النص؛ تُرجع <code>doc_id + score + rank</code> فقط. ثم تُثري البوّابة النتائج بقراءة دفعية بالـ ID من خدمة الفهرسة (المدعومة بـ MongoDB):</p>
+<br>
+<pre><code>
+# services/gateway/routers/search.py
+async def _enrich_results(client, dataset, results):
+    doc_ids = [r["doc_id"] for r in results]
+    resp = await client.post(f"{INDEXING_URL}/documents/batch",
+                             params={"dataset": dataset}, json=doc_ids)
+    docs = {d["doc_id"]: d for d in resp.json()}     # قراءة بالـ ID من DB
+    for r in results:
+        info = docs.get(r["doc_id"], {})
+        r["title"]   = info.get("title", r["doc_id"])
+        r["snippet"] = info.get("snippet", "")        # النص الأصلي (غير منضّف)
+    return results
+</code></pre>
+<br>
+<hr>
+<br>
+<h2>10. تقييم النظام</h2>
+<br>
+<p><strong>الفكرة:</strong> قياس جودة الاسترجاع بمقاييس IR القياسية <strong>لكل نموذج ولكل مجموعة</strong>، <strong>قبل وبعد</strong> الميزات الإضافية.</p>
+<br>
+<p><strong>المقاييس:</strong> MAP · Recall · Precision@10 · nDCG. تُحمَّل الاستعلامات والـ qrels من <code>ir-datasets</code>، ويُشغَّل الاسترجاع لكل استعلام.</p>
+<br>
+<pre><code>
+# data/run_evaluation.py — متوسط الدقة (Average Precision)
+def _ap(retrieved, relevant):
+    if not relevant: return 0.0
+    hits, total = 0, 0.0
+    for i, doc in enumerate(retrieved, 1):
+        if doc in relevant:
+            hits += 1
+            total += hits / i            # Precision@i
+    return min(1.0, total / len(relevant))
+</code></pre>
+<br>
+<p><strong>النتائج الفعلية (عيّنة 50 استعلاماً لكل مجموعة):</strong></p>
+<br>
+<tr><th>Quora</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th><th></th><th>FEVER</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th></tr>
 <table><thead>
 </thead><tbody>
-<tr><td><strong>focused</strong></td><td>استفسار محدد وقصير</td><td>استرجاع مباشر بعد تحسين</td></tr>
-<tr><td><strong>exploratory</strong></td><td>استفسار طويل أو عام</td><td>توليد 3 متغيرات + RRF</td></tr>
-<tr><td><strong>comparison</strong></td><td>استفسارات تحتوي "vs / versus"</td><td>تحليل الاستفسار لجانبين + RRF</td></tr>
-<tr><td><strong>auto</strong></td><td>الافتراضي</td><td>اختيار تلقائي بناءً على خصائص الاستفسار</td></tr>
+<tr><td>TF-IDF</td><td>0.660</td><td>0.996</td><td>0.118</td><td>0.783</td><td></td><td>TF-IDF</td><td>0.574</td><td>1.00</td><td>0.082</td><td>0.663</td></tr>
+<tr><td>BM25</td><td>0.673</td><td>0.995</td><td>0.114</td><td>0.785</td><td></td><td>BM25</td><td><strong>0.672</strong></td><td>1.00</td><td>0.096</td><td><strong>0.747</strong></td></tr>
+<tr><td>BERT</td><td>0.407</td><td>0.980</td><td>0.100</td><td>0.549</td><td></td><td>BERT</td><td>0.576</td><td>0.90</td><td>0.074</td><td>0.644</td></tr>
+<tr><td>Word2Vec</td><td>0.156</td><td>0.417</td><td>0.030</td><td>0.212</td><td></td><td>Word2Vec</td><td>0.047</td><td>0.45</td><td>0.006</td><td>0.103</td></tr>
+<tr><td>Hybrid-Serial</td><td>0.564</td><td>0.970</td><td>0.112</td><td>0.706</td><td></td><td>Hybrid-Serial</td><td>0.622</td><td>0.93</td><td>0.088</td><td>0.699</td></tr>
+<tr><td><strong>Hybrid-Parallel</strong></td><td><strong>0.690</strong></td><td>0.996</td><td><strong>0.138</strong></td><td><strong>0.789</strong></td><td></td><td>Hybrid-Parallel</td><td>0.608</td><td>1.00</td><td>0.096</td><td>0.702</td></tr>
 </tbody></table>
 <br>
-<h3>10.10 مخازن المتجهات (Vector Stores) ✅</h3>
-<br>
-<p>يستخدم النظام <strong>FAISS</strong> (Facebook AI Similarity Search) كمخزن متجهات لتمثيلات BERT الكثيفة:</p>
-<br>
-<ul>
-<li>فهرس <code>IndexFlatIP</code> (ضرب داخلي على متجهات موحدة = تشابه جيب التمام الدقيق)</li>
-<tr><th>- Quora: 522K متجه × 384 بُعداً</th><th>FEVER: 250K متجه × 384 بُعداً</th></tr>
-<li>يُستغل الفهرس مرتين: البحث الكثيف المباشر (BERT)، وإعادة ترتيب مرشحي BM25 في Hybrid Serial عبر <code>reconstruct()</code> دون بحث ANN جديد</li>
-<li>الفهارس مُخزّنة على القرص (<code>vector.faiss</code>) وتُحمَّل عند إقلاع خدمة الاسترجاع</li>
-</ul>
+<p><strong>التحليل:</strong> يتفوّق <strong>Hybrid-Parallel</strong> على Quora (أعلى MAP/P@10/nDCG)، بينما يقود <strong>BM25</strong> على FEVER (ادعاءات قصيرة تخدم المطابقة المعجمية). Word2Vec الأضعف لاعتماده متوسط متجهات بسيط. يُجرى التقييم قبل/بعد الميزات عبر <code>data/run_before_after_eval.py</code>.</p>
 <br>
 <hr>
 <br>
-<h2>11. واجهة المستخدم</h2>
+<h2>11. الميزات الإضافية</h2>
 <br>
-<h3>11.1 التقنيات المستخدمة</h3>
+<p>النظام يحقّق <strong>10 ميزات</strong> إضافية (المطلوب 1–3 حسب عدد الأفراد):</p>
 <br>
-<ul>
-<li><strong>React 18</strong> — مكتبة واجهة المستخدم</li>
-<li><strong>Vite</strong> — أداة البناء والتطوير</li>
-<li><strong>Tailwind CSS</strong> — نظام التصميم</li>
-<li><strong>المنفذ:</strong> 5173</li>
-</ul>
+<h3>11.1 RAG (توليد معزَّز بالاسترجاع)</h3>
+<p><strong>الفكرة:</strong> استرجاع وثائق ثم توليد إجابة منها بنموذج <code>flan-t5-small</code>، مع رجوع لتلخيص استخلاصي.</p>
+<pre><code>
+# services/rag/main.py
+async def _retrieve(client, req):
+    processed = await _preprocess(client, req.query)     # نفس معالجة الوثائق
+    resp = await client.post(f"{RETRIEVAL_URL}/search",
+                             json={"query": processed, "dataset": req.dataset, ...})
+</code></pre>
 <br>
-<h3>11.2 صفحات التطبيق</h3>
+<h3>11.2 Vector Stores (مخازن متجهات)</h3>
+<p><strong>الفكرة:</strong> فهرس <strong>FAISS</strong> كثيف لمتجهات BERT (مذكور في 6.3) لبحث تقارب سريع.</p>
 <br>
-<h4>صفحة البحث (Search)</h4>
+<h3>11.3 Multilingual (بحث متعدد اللغات)</h3>
+<p><strong>الفكرة:</strong> كشف لغة الاستعلام وترميزه بنموذج <code>paraphrase-multilingual-MiniLM</code> متعدد اللغات.</p>
+<pre><code>
+# services/multilingual/main.py
+MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+</code></pre>
 <br>
-<ul>
-<li>اختيار مجموعة البيانات (Quora / FEVER)</li>
-<li>اختيار نموذج الاسترجاع (6 نماذج)</li>
-<li>sliders لمعاملات BM25 (k1 وb)</li>
-<li>تبديلات Query Refinement (Spell + Synonyms)</li>
-<li>تبديل LTR re-ranking</li>
-<li>تبديل Personalization مع User ID</li>
-<li>عرض النتائج مع العنوان والمقتطف والدرجة</li>
-<li>زر "Cluster Results" لتجميع النتائج</li>
-<li>تبويب Compare Models للمقارنة</li>
-</ul>
+<h3>11.4 Crawling (زحف الويب)</h3>
+<p><strong>الفكرة:</strong> زحف صفحات ويب وفهرستها في النظام، مع حفظ المُخرجات على القرص (<code>data/crawl_output/</code>).</p>
 <br>
-<h4>صفحة الميزات المتقدمة (Features)</h4>
+<h3>11.5 Distributed IR (الاسترجاع الموزّع)</h3>
+<p><strong>الفكرة:</strong> توزيع البحث على عدة شاردات (shards) ودمج نتائجها، مع تجذير الاستعلام قبل التوزيع.</p>
+<pre><code>
+# services/distributed_ir/main.py
+req.query = await _preprocess(client, req.query)
+shard_results = await asyncio.gather(*[_search_shard(client, s, req) for s in _shards.values()])
+</code></pre>
 <br>
-<p>6 تبويبات:</p>
-<ul>
-<li><strong>RAG</strong> — سؤال + إجابة مُولَّدة + مصادر</li>
-<li><strong>Agents</strong> — استراتيجيات البحث + معاينة الخطة</li>
-<li><strong>Multilingual</strong> — بحث بأي لغة</li>
-<li><strong>Topics</strong> — اكتشاف المواضيع</li>
-<li><strong>Crawling</strong> — زحف الويب + مراقبة</li>
-<li><strong>Distributed</strong> — البحث الموزع</li>
-</ul>
+<h3>11.6 Documents Clustering (عنقدة النتائج)</h3>
+<p><strong>الفكرة:</strong> عنقدة وثائق النتائج (KMeans) لتجميعها موضوعياً عند الطلب — لا يحتاج تدريباً مسبقاً.</p>
+<pre><code>
+# services/clustering/main.py
+clusters = _clusterer.cluster_results(doc_ids=req.doc_ids, texts=req.texts,
+                                      n_clusters=req.n_clusters, max_clusters=req.max_clusters)
+</code></pre>
 <br>
-<h4>صفحة التقييم (Evaluation)</h4>
+<h3>11.7 Personalization (التخصيص)</h3>
+<p><strong>الفكرة:</strong> بناء ملف مستخدم من سجل بحثه/نقراته، وإعادة ترتيب النتائج بمزج درجة الاسترجاع مع تشابه الملف.</p>
+<pre><code>
+# services/personalization/main.py
+combined = 0.7 * original_score + 0.3 * personal_score    # مزج 70/30
+</code></pre>
 <br>
-<ul>
-<li>عرض نتائج MAP / Recall / P@10 / nDCG</li>
-<li>رسوم بيانية مقارنة بين النماذج</li>
-</ul>
+<h3>11.8 Topic Detection (كشف المواضيع)</h3>
+<p><strong>الفكرة:</strong> نموذج <strong>LDA</strong> لكل مجموعة يكتشف المواضيع الكامنة ويُسند توزيعاً موضوعياً للاستعلام/الوثيقة.</p>
+<pre><code>
+# services/topic_detection/main.py
+lda = LatentDirichletAllocation(n_components=req.n_topics, learning_method="online", random_state=42)
+doc_topic_dist = lda.fit_transform(X)
+</code></pre>
 <br>
-<h4>صفحة حول المشروع (About)</h4>
+<h3>11.9 Agents (عوامل ذكية)</h3>
+<p><strong>الفكرة:</strong> عميل يختار استراتيجية بحث (مركّز/استكشافي/مقارنة) ويولّد متغيرات للاستعلام ثم يدمجها بـ RRF.</p>
 <br>
-<ul>
-<li>وصف المشروع والتقنيات المستخدمة</li>
-</ul>
+<h3>11.10 LTR (التعلّم على الترتيب)</h3>
+<p><strong>الفكرة:</strong> نموذج <code>GradientBoostingRegressor</code> نقطي يعيد ترتيب النتائج بميزات (درجة الاسترجاع، التطابق، الموضع). مُدرَّب <strong>لكلتا</strong> المجموعتين عبر <code>data/train_advanced.py</code>.</p>
+<pre><code>
+# services/ltr/main.py — ميزات إعادة الترتيب
+def _extract_features(sample, query):
+    overlap  = len(set(query.lower().split()) &amp; set(sample.snippet.lower().split())) / ...
+    position = 1.0 / max(sample.rank, 1)
+    return [sample.score, sample.doc_length, overlap, title_m, position]
+</code></pre>
+<br>
+<blockquote><strong>ملاحظة:</strong> الميزتان المعتمدتان على المجموعة (Topic Detection · LTR) تُدرَّبان وتُحفظان <strong>لكلٍّ</strong> من Quora وFEVER، بينما البقية تعمل على المجموعتين تلقائياً.</blockquote>
 <br>
 <hr>
 <br>
-<h2>12. الاستنتاجات</h2>
+<h2>12. واجهة المستخدم (UI)</h2>
 <br>
-<p>أثبت النظام المبني قدرته على تحقيق جميع متطلبات المشروع:</p>
+<p>واجهة React (Vite + Tailwind) تتضمّن:</p>
+<ul>
+<li><strong>اختيار مجموعة البيانات</strong> قبل تنفيذ الاستعلام.</li>
+<li><strong>اختيار نموذج التمثيل</strong> (بما فيه الهجين تسلسلي/متوازي).</li>
+<li><strong>التحكم بمعاملات BM25</strong> (<code>k1</code>, <code>b</code>) من الواجهة.</li>
+<li>خيار تنفيذ الطلبات الأساسية فقط أو مع الميزات الإضافية (LTR · Personalization · Refinement).</li>
+<li><strong>عرض كل وثيقة بنصّها الأصلي مع الـ doc_id</strong> الخاص بها.</li>
+</ul>
 <br>
-<ol>
-<li><strong>تعدد نماذج الاسترجاع:</strong> نُفذت ومُقيّمت 6 نماذج (TF-IDF، BM25، BERT، Word2Vec، Hybrid Serial، Hybrid Parallel) على <strong>كلتا المجموعتين</strong></li>
-<li><strong>قيمة النماذج الهجينة:</strong> Hybrid Parallel (دمج RRF لأربعة نماذج) حقق <strong>أفضل أداء على Quora في كل المقاييس</strong> (MAP=0.6899)، مُثبتاً أن دمج الإشارات المعجمية والدلالية يتفوق على أي نموذج منفرد</li>
-<li><strong>اعتماد الأداء على طبيعة البيانات:</strong> BM25 تصدّر على FEVER (MAP=0.6724) حيث تحسم أسماء الكيانات، بينما تفوق الهجين على Quora — لا يوجد نموذج أفضل مطلقاً</li>
-<li><strong>تحسين الاستفسار ليس مجانياً:</strong> التقييم قبل/بعد أظهر أن توسيع المرادفات يضر الاستفسارات المصاغة جيداً — لذلك صُمم كخيار اختياري في الواجهة</li>
-<li><strong>سلامة منهجية الفهرسة:</strong> ضمان تضمين وثائق qrels في عينة FEVER حقق Recall=1.0 للنماذج المعجمية</li>
-<li><strong>نجاح معمارية SOA:</strong> استقلالية الخدمات مكّنت من تنفيذ 10 ميزات إضافية دون تعديل الخدمات الأساسية</li>
-</ol>
+<pre><code>
+// frontend/src/components/ResultsView.jsx — عرض الـ ID مع كل نتيجة
+&lt;p className="text-xs text-gray-400 font-mono mt-1.5"&gt;ID: {result.doc_id}&lt;/p&gt;
+</code></pre>
+<br>
+<blockquote>صفحة التقييم تعرض <strong>رسوماً بيانية</strong> (BarChart + RadarChart عبر recharts) لمقارنة النماذج على المقاييس الأربعة.</blockquote>
 <br>
 <hr>
 <br>
-<h2>13. المراجع</h2>
+<h2>13. التشغيل بدون إنترنت (Offline)</h2>
 <br>
-<ol>
-<li>Robertson, S. E., & Zaragoza, H. (2009). <em>The probabilistic relevance framework: BM25 and beyond</em>. Foundations and Trends in Information Retrieval, 3(4), 333–389.</li>
-</ol>
+<p><strong>الفكرة:</strong> قد لا يتوفّر إنترنت وقت المقابلة، فيجب أن يعمل كل شيء محلياً. تُجلَب كل النماذج (BERT · Multilingual · flan-t5 · بيانات NLTK) مسبقاً عبر سكربت واحد، وتُخزَّن الوثائق في MongoDB محلي، فتعمل المنظومة كاملةً دون اتصال.</p>
 <br>
-<ol>
-<li>Salton, G., & McGill, M. J. (1983). <em>Introduction to Modern Information Retrieval</em>. McGraw-Hill.</li>
-</ol>
+<pre><code>
+python data/prefetch_models.py     # تنزيل كل النماذج وموارد NLTK إلى الكاش المحلي
+</code></pre>
 <br>
-<ol>
-<li>Reimers, N., & Gurevych, I. (2019). <em>Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks</em>. EMNLP 2019.</li>
-</ol>
+<hr>
 <br>
-<ol>
-<li>Thakur, N., et al. (2021). <em>BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models</em>. NeurIPS 2021.</li>
-</ol>
+<h2>14. الخاتمة والمراجع</h2>
 <br>
-<ol>
-<li>Blei, D. M., Ng, A. Y., & Jordan, M. I. (2003). <em>Latent Dirichlet Allocation</em>. JMLR, 3, 993–1022.</li>
-</ol>
+<p>قُدِّم نظام استرجاع معلومات متكامل بمعمارية SOA (15 خدمة)، يدعم ست طرق تمثيل (TF-IDF · BM25 · BERT · Word2Vec · هجين تسلسلي/متوازي)، مع تخزين الوثائق الأصلية في MongoDB وقراءتها بالـ ID، وتقييم قياسي على مجموعتَي Quora وFEVER، و10 ميزات إضافية، وواجهة تفاعلية.</p>
 <br>
-<ol>
-<li>Lewis, P., et al. (2020). <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>. NeurIPS 2020.</li>
-</ol>
-<br>
-<ol>
-<li>Cormack, G. V., Clarke, C. L. A., & Buettcher, S. (2009). <em>Reciprocal rank fusion outperforms Condorcet and individual rank learning methods</em>. SIGIR 2009.</li>
-</ol>
-<br>
-<ol>
-<li>Johnson, J., Douze, M., & Jégou, H. (2021). <em>Billion-scale similarity search with GPUs</em>. IEEE Transactions on Big Data.</li>
-</ol>
-<br>
-<ol>
-<li>Manning, C. D., Raghavan, P., & Schütze, H. (2008). <em>Introduction to Information Retrieval</em>. Cambridge University Press.</li>
-</ol>
-<br>
-<ol>
-<li>Fasttext / Sentence-Transformers Documentation — Hugging Face (2024). https://huggingface.co/sentence-transformers</li>
-</ol>
+<p><strong>المراجع:</strong></p>
+<ul>
+<li>BEIR Benchmark · ir-datasets — https://ir-datasets.com</li>
+<li>Robertson & Zaragoza, <em>The Probabilistic Relevance Framework: BM25 and Beyond</em></li>
+<li>Reimers & Gurevych, <em>Sentence-BERT</em> — sentence-transformers</li>
+<li>Cormack et al., <em>Reciprocal Rank Fusion (RRF)</em></li>
+<li>FAISS · scikit-learn · FastAPI · MongoDB — التوثيق الرسمي</li>
+</ul>
 <br>
 
 <!-- Print / Word buttons -->
