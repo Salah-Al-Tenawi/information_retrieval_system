@@ -19,6 +19,13 @@ import signal
 import os
 from pathlib import Path
 
+# Print UTF-8 regardless of the console codepage (e.g. Arabic cp1256 can't
+# encode the ▸/→ glyphs used below and would crash on launch).
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 ROOT = Path(__file__).parent
 
 # ── Core services (always started) ───────────────────────────────────────────
