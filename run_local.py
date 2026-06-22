@@ -52,12 +52,18 @@ ALL_NAMES    = [s["name"].lower() for s in ALL_SERVICES]
 FRONTEND = {"name": "Frontend", "port": 5173, "dir": "frontend"}
 
 
-def _launch_uvicorn(svc: dict, reload: bool = True) -> subprocess.Popen:
+def _launch_uvicorn(svc: dict, reload: bool = True, offline: bool = True) -> subprocess.Popen:
     cwd = ROOT / svc["dir"]
     cmd = [sys.executable, "-m", "uvicorn", "--host", "0.0.0.0"] + svc["args"]
     if reload:
         cmd.append("--reload")
     env = {**os.environ, "PYTHONPATH": str(cwd)}
+    if offline:
+        # Run models/tokenizers strictly from the local HF + NLTK caches (no
+        # network) — the project must work offline. Prefetch once while online
+        # with: python data/prefetch_models.py
+        env.setdefault("HF_HUB_OFFLINE", "1")
+        env.setdefault("TRANSFORMERS_OFFLINE", "1")
     return subprocess.Popen(cmd, cwd=cwd, env=env)
 
 
@@ -93,9 +99,12 @@ def main() -> None:
     parser.add_argument("--no-reload",   action="store_true", help="Disable uvicorn --reload")
     parser.add_argument("--core-only",   action="store_true", help="Start only the 5 core services + Gateway")
     parser.add_argument("--service", choices=ALL_NAMES, help="Start a single service only")
+    parser.add_argument("--online",      action="store_true",
+                        help="Allow model downloads (default: offline from local cache)")
     args = parser.parse_args()
 
-    reload = not args.no_reload
+    reload  = not args.no_reload
+    offline = not args.online
 
     if args.service:
         targets = [s for s in ALL_SERVICES if s["name"].lower() == args.service]
@@ -109,7 +118,7 @@ def main() -> None:
     print("Starting IR System services...\n")
     for svc in targets:
         print(f"  ▸ {svc['name']:18s}  →  http://localhost:{svc['port']}")
-        procs.append(_launch_uvicorn(svc, reload=reload))
+        procs.append(_launch_uvicorn(svc, reload=reload, offline=offline))
         time.sleep(0.6)
 
     if not args.no_frontend and not args.service:

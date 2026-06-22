@@ -80,6 +80,8 @@ services:
       - data_volume:/app/data
     environment:
       - EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
     networks:
       - ir_network
 
@@ -109,6 +111,9 @@ services:
       - "8007:8007"
     volumes:
       - data_volume:/app/data
+    environment:
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
     networks:
       - ir_network
 
@@ -130,6 +135,8 @@ services:
     environment:
       - RETRIEVAL_URL=http://retrieval:8003
       - INDEXING_URL=http://indexing:8002
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
     networks:
       - ir_network
 
