@@ -1,5 +1,6 @@
-import pickle
 from pathlib import Path
+
+from ._io import save_pickle, load_pickle
 
 
 class DocumentStore:
@@ -39,11 +40,7 @@ class DocumentStore:
         return len(self._store)
 
     def save(self, path: Path) -> None:
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "wb") as f:
-            pickle.dump(self._store, f)
+        save_pickle(self._store, path)
 
     def load(self, path: Path) -> None:
-        with open(path, "rb") as f:
-            self._store = pickle.load(f)
+        self._store = load_pickle(path)

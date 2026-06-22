@@ -1,10 +1,22 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from enum import Enum
+import gzip
 import pickle
 import logging
 from pathlib import Path
 import os
+
+
+def _read_pickle(path):
+    """Load a pickle that may be gzip-compressed (auto-detect via magic header),
+    so compressed and legacy uncompressed index files both load."""
+    with open(path, "rb") as f:
+        magic = f.read(2)
+    opener = gzip.open if magic == b"\x1f\x8b" else open
+    with opener(path, "rb") as f:
+        return pickle.load(f)
+
 
 app = FastAPI(title="Retrieval Service", version="1.0.0")
 logger = logging.getLogger("retrieval")
@@ -58,8 +70,7 @@ def _load_tfidf(base: Path, dataset: str) -> bool:
     try:
         from scipy.sparse import load_npz
         from retrievers.vsm_tfidf import VSMRetriever
-        with open(base / "tfidf.meta.pkl", "rb") as f:
-            meta = pickle.load(f)
+        meta = _read_pickle(base / "tfidf.meta.pkl")
         matrix = load_npz(str(base / "tfidf.matrix.npz"))
         _retrievers[dataset]["tfidf"] = VSMRetriever(meta["vectorizer"], matrix, meta["doc_ids"])
         return True
@@ -71,8 +82,7 @@ def _load_tfidf(base: Path, dataset: str) -> bool:
 def _load_bm25(base: Path, dataset: str) -> bool:
     try:
         from retrievers.bm25_retriever import BM25Retriever
-        with open(base / "bm25.pkl", "rb") as f:
-            data = pickle.load(f)
+        data = _read_pickle(base / "bm25.pkl")
         _retrievers[dataset]["bm25"] = BM25Retriever(
             data["tokenized_docs"], data["doc_ids"], data["k1"], data["b"]
         )
@@ -92,8 +102,7 @@ def _load_bert(base: Path, dataset: str) -> bool:
             logger.info(f"[{dataset}] FAISS index not found — skipping BERT. Run build_vector_index.py first.")
             return False
         index = faiss.read_index(str(faiss_path))
-        with open(meta_path, "rb") as f:
-            meta = pickle.load(f)
+        meta = _read_pickle(meta_path)
         _retrievers[dataset]["bert"] = BERTRetriever(EMBEDDING_MODEL, index, meta["doc_ids"])
         return True
     except Exception as e:
@@ -114,8 +123,7 @@ def _load_word2vec(base: Path, dataset: str) -> bool:
             return False
         wv   = KeyedVectors.load(str(kv_path))
         vecs = np.load(str(vecs_path))
-        with open(ids_path, "rb") as f:
-            ids = pickle.load(f)
+        ids = _read_pickle(ids_path)
         _retrievers[dataset]["word2vec"] = Word2VecRetriever(wv, vecs, ids)
         return True
     except Exception as e:
@@ -208,6 +216,28 @@ def search(req: SearchRequest):
         dataset=req.dataset,
         results=[r.to_dict() for r in results],
     )
+
+
+@app.on_event("startup")
+def _auto_load_datasets() -> None:
+    """Pre-load datasets named in AUTO_LOAD_DATASETS at startup (in a background
+    thread, so /health is up immediately). Indexes are read pre-built from disk
+    — nothing is trained at query time, and there's no first-query delay."""
+    names = [n.strip() for n in os.getenv("AUTO_LOAD_DATASETS", "").split(",") if n.strip()]
+    if not names:
+        return
+    import threading
+
+    def _bg() -> None:
+        for ds in names:
+            try:
+                if (INDEXES_DIR / ds).exists():
+                    logger.info(f"[startup] auto-loading '{ds}' ...")
+                    load_dataset(ds)
+            except Exception as e:
+                logger.warning(f"[startup] auto-load '{ds}' failed: {e}")
+
+    threading.Thread(target=_bg, daemon=True).start()
 
 
 if __name__ == "__main__":

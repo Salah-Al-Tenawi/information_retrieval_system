@@ -82,6 +82,7 @@ services:
       - EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
       - HF_HUB_OFFLINE=1
       - TRANSFORMERS_OFFLINE=1
+      - AUTO_LOAD_DATASETS=quora      # pre-load at startup (comma-separated); no first-query delay
     networks:
       - ir_network
 

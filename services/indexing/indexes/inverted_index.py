@@ -1,7 +1,7 @@
-import pickle
 from collections import defaultdict
 from pathlib import Path
 from .base import BaseIndex
+from ._io import save_pickle, load_pickle
 
 
 class InvertedIndex(BaseIndex):
@@ -35,14 +35,10 @@ class InvertedIndex(BaseIndex):
         return len(self._doc_ids)
 
     def save(self, path: Path) -> None:
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "wb") as f:
-            pickle.dump({"index": dict(self._index), "doc_ids": self._doc_ids, "lengths": self._doc_lengths}, f)
+        save_pickle({"index": dict(self._index), "doc_ids": self._doc_ids, "lengths": self._doc_lengths}, path)
 
     def load(self, path: Path) -> None:
-        with open(path, "rb") as f:
-            data = pickle.load(f)
+        data = load_pickle(path)
         self._index = defaultdict(list, data["index"])
         self._doc_ids = data["doc_ids"]
         self._doc_lengths = data["lengths"]

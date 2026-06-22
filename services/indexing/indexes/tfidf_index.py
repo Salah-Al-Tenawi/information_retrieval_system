@@ -1,9 +1,9 @@
-import pickle
 from pathlib import Path
 from sklearn.feature_extraction.text import TfidfVectorizer
 from scipy.sparse import save_npz, load_npz
 import numpy as np
 from .base import BaseIndex
+from ._io import save_pickle, load_pickle
 
 
 class TFIDFIndex(BaseIndex):
@@ -38,12 +38,10 @@ class TFIDFIndex(BaseIndex):
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         save_npz(str(path) + ".matrix.npz", self._matrix)
-        with open(str(path) + ".meta.pkl", "wb") as f:
-            pickle.dump({"vectorizer": self._vectorizer, "doc_ids": self._doc_ids}, f)
+        save_pickle({"vectorizer": self._vectorizer, "doc_ids": self._doc_ids}, str(path) + ".meta.pkl")
 
     def load(self, path: Path) -> None:
         self._matrix = load_npz(str(path) + ".matrix.npz")
-        with open(str(path) + ".meta.pkl", "rb") as f:
-            data = pickle.load(f)
+        data = load_pickle(str(path) + ".meta.pkl")
         self._vectorizer = data["vectorizer"]
         self._doc_ids = data["doc_ids"]

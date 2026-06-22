@@ -1,7 +1,7 @@
-import pickle
 from pathlib import Path
 from rank_bm25 import BM25Okapi
 from .base import BaseIndex
+from ._io import save_pickle, load_pickle
 
 
 class BM25Index(BaseIndex):
@@ -38,19 +38,15 @@ class BM25Index(BaseIndex):
         return len(self._doc_ids)
 
     def save(self, path: Path) -> None:
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "wb") as f:
-            pickle.dump({
-                "doc_ids": self._doc_ids,
-                "tokenized_docs": self._tokenized_docs,
-                "k1": self.k1,
-                "b": self.b,
-            }, f)
+        save_pickle({
+            "doc_ids": self._doc_ids,
+            "tokenized_docs": self._tokenized_docs,
+            "k1": self.k1,
+            "b": self.b,
+        }, path)
 
     def load(self, path: Path) -> None:
-        with open(path, "rb") as f:
-            data = pickle.load(f)
+        data = load_pickle(path)
         self._doc_ids = data["doc_ids"]
         self._tokenized_docs = data["tokenized_docs"]
         self.k1 = data["k1"]
