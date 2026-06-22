@@ -62,7 +62,7 @@
 <body>
 
 <h1>Information Retrieval System 2026</h1>
-<p class="subtitle">Service-Oriented Architecture — 14 FastAPI Microservices</p>
+<p class="subtitle">Service-Oriented Architecture — 9 FastAPI Microservices</p>
 
 <div class="diagram-box">
   <div class="mermaid">
@@ -79,7 +79,7 @@ graph TB
 
     FE["🖥️ Frontend\nReact · Vite · Tailwind CSS\n————————————\nSearch · Features · Evaluation\n:5173"]:::frontend
 
-    GW["🔀 API Gateway\nFastAPI · 12 routers\n————————————\n:8000"]:::gateway
+    GW["🔀 API Gateway\nFastAPI · 6 routers\n————————————\n:8000"]:::gateway
 
     subgraph CORE["  ⚙️  Core Services  "]
         PP["Preprocessing\n————————\nNormalize\nStopwords\nStemmer Porter/Snowball\nLemmatizer spaCy\n:8001"]:::core
@@ -87,18 +87,12 @@ graph TB
         RET["Retrieval\n————————\nVSM / TF-IDF\nBM25 k1·b tunable\nBERT Dense\nWord2Vec\nHybrid Serial\nHybrid Parallel RRF\n:8003"]:::core
         RNK["Ranking & Eval\n————————\nMAP\nRecall\nPrecision@10\nnDCG\n:8004"]:::core
         QR["Query Refinement\n————————\nSpell Correction\nSynonym Expansion\nQuery Suggestions\n:8005"]:::core
-        CLU["Clustering\n————————\nK-Means\nAuto-labeling\n:8006"]:::core
     end
 
     subgraph EXTRA["  🚀  Additional Features  "]
         ML["Multilingual\n————————\nmultilingual-MiniLM\n50+ languages\n:8007"]:::extra
-        TD["Topic Detection\n————————\nLDA sklearn\ntrain · detect\n:8008"]:::extra
-        PER["Personalization\n————————\nTF-IDF Profiles\n70/30 Blending\n:8009"]:::extra
         LTR["LTR\n————————\nGradientBoosting\n5 features\ntrain · rank\n:8010"]:::extra
-        CRW["Web Crawling\n————————\nAsync BFS\nBeautifulSoup\nAuto-Index\n:8011"]:::extra
-        DST["Distributed IR\n————————\nParallel Shards\nRRF · Score Fusion\n:8012"]:::extra
         RAG["RAG\n————————\nflan-t5-small\nExtractive Fallback\n:8013"]:::extra
-        AGT["IR Agents\n————————\nfocused\nexploratory\ncomparison\n:8014"]:::extra
     end
 
     subgraph STORE["  💾  Persistent Storage  "]
@@ -120,15 +114,9 @@ graph TB
     GW -->|"/search"| RET
     GW -->|"/evaluate"| RNK
     GW -->|"/refine"| QR
-    GW -->|"/cluster"| CLU
     GW -->|"/multilingual"| ML
-    GW -->|"/topics"| TD
-    GW -->|"/personalization"| PER
     GW -->|"/ltr"| LTR
-    GW -->|"/crawl"| CRW
-    GW -->|"/distributed"| DST
     GW -->|"/rag"| RAG
-    GW -->|"/agents"| AGT
 
     IDX <-->|"read / write"| FIDX
     IDX <-->|"read / write"| DOCS

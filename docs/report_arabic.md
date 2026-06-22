@@ -22,7 +22,7 @@
 | العضو 4 | نماذج الاسترجاع الكثيفة والهجينة — BERT · Word2Vec · Hybrid (:8003) |
 | العضو 5 | بوّابة الـ API · خدمة الترتيب والتقييم (:8000, :8004) |
 | العضو 6 | تحسين الاستعلام · واجهة المستخدم (:8005, :5173) |
-| العضو 7 | الميزات الإضافية (:8006–:8014) |
+| العضو 7 | الميزات الإضافية الثلاث: RAG · Multilingual · LTR (:8013, :8007, :8010) |
 
 > **طريقة قراءة التقرير:** كل بند مكتوب بالصيغة: **الفكرة** ثم **طريقة التنفيذ** ثم **مقطع الكود** المنفِّذ له (مع اسم الملف للرجوع/لقطة الشاشة).
 
@@ -69,7 +69,7 @@
 
 **الفكرة:** تقسيم النظام إلى خدمات مستقلة، كلٌّ مسؤولة عن مهمة واحدة، قابلة للتشغيل والاختبار منفصلةً، تتواصل عبر **HTTP REST** فقط من خلال بوّابة (Gateway).
 
-**طريقة التنفيذ:** 15 خدمة FastAPI مستقلة + واجهة React. كل خدمة لها `main.py` و`requirements.txt` و`Dockerfile` خاص بها، وتُشغَّل بـ `uvicorn main:app`.
+**طريقة التنفيذ:** 9 خدمات FastAPI مستقلة + واجهة React. كل خدمة لها `main.py` و`requirements.txt` و`Dockerfile` خاص بها، وتُشغَّل بـ `uvicorn main:app`.
 
 | الخدمة | المنفذ | المسؤولية |
 |---|---|---|
@@ -79,7 +79,7 @@
 | Retrieval | 8003 | نماذج الاسترجاع الستة |
 | Ranking & Evaluation | 8004 | الترتيب والمقاييس |
 | Query Refinement | 8005 | تصحيح/توسيع الاستعلام |
-| Clustering · Multilingual · Topic · Personalization · LTR · Crawling · Distributed · RAG · Agents | 8006–8014 | الميزات الإضافية |
+| Multilingual · LTR · RAG | 8007 · 8010 · 8013 | الميزات الإضافية الثلاث |
 
 **طريقة التواصل (مثال من بوّابة الـ API):** الخدمات لا تستدعي بعضها مباشرة، بل عبر طلبات HTTP غير متزامنة:
 
@@ -381,7 +381,7 @@ def _ap(retrieved, relevant):
 
 ## 11. الميزات الإضافية
 
-النظام يحقّق **10 ميزات** إضافية (المطلوب 1–3 حسب عدد الأفراد):
+يعرض هذا التقرير **3 ميزات إضافية** (RAG · Multilingual · LTR) — وهي ما يُقدَّم أمام اللجنة، إضافةً إلى مخازن المتجهات (Vector Stores) المُستخدَمة ضمن الاسترجاع وRAG.
 
 ### 11.1 RAG (توليد معزَّز بالاسترجاع)
 **الفكرة:** استرجاع وثائق ثم توليد إجابة منها بنموذج `flan-t5-small`، مع رجوع لتلخيص استخلاصي.
@@ -403,44 +403,7 @@ async def _retrieve(client, req):
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 ```
 
-### 11.4 Crawling (زحف الويب)
-**الفكرة:** زحف صفحات ويب وفهرستها في النظام، مع حفظ المُخرجات على القرص (`data/crawl_output/`).
-
-### 11.5 Distributed IR (الاسترجاع الموزّع)
-**الفكرة:** توزيع البحث على عدة شاردات (shards) ودمج نتائجها، مع تجذير الاستعلام قبل التوزيع.
-```python
-# services/distributed_ir/main.py
-req.query = await _preprocess(client, req.query)
-shard_results = await asyncio.gather(*[_search_shard(client, s, req) for s in _shards.values()])
-```
-
-### 11.6 Documents Clustering (عنقدة النتائج)
-**الفكرة:** عنقدة وثائق النتائج (KMeans) لتجميعها موضوعياً عند الطلب — لا يحتاج تدريباً مسبقاً.
-```python
-# services/clustering/main.py
-clusters = _clusterer.cluster_results(doc_ids=req.doc_ids, texts=req.texts,
-                                      n_clusters=req.n_clusters, max_clusters=req.max_clusters)
-```
-
-### 11.7 Personalization (التخصيص)
-**الفكرة:** بناء ملف مستخدم من سجل بحثه/نقراته، وإعادة ترتيب النتائج بمزج درجة الاسترجاع مع تشابه الملف.
-```python
-# services/personalization/main.py
-combined = 0.7 * original_score + 0.3 * personal_score    # مزج 70/30
-```
-
-### 11.8 Topic Detection (كشف المواضيع)
-**الفكرة:** نموذج **LDA** لكل مجموعة يكتشف المواضيع الكامنة ويُسند توزيعاً موضوعياً للاستعلام/الوثيقة.
-```python
-# services/topic_detection/main.py
-lda = LatentDirichletAllocation(n_components=req.n_topics, learning_method="online", random_state=42)
-doc_topic_dist = lda.fit_transform(X)
-```
-
-### 11.9 Agents (عوامل ذكية)
-**الفكرة:** عميل يختار استراتيجية بحث (مركّز/استكشافي/مقارنة) ويولّد متغيرات للاستعلام ثم يدمجها بـ RRF.
-
-### 11.10 LTR (التعلّم على الترتيب)
+### 11.4 LTR (التعلّم على الترتيب)
 **الفكرة:** نموذج `GradientBoostingRegressor` نقطي يعيد ترتيب النتائج بميزات (درجة الاسترجاع، التطابق، الموضع). مُدرَّب **لكلتا** المجموعتين عبر `data/train_advanced.py`.
 ```python
 # services/ltr/main.py — ميزات إعادة الترتيب
@@ -450,7 +413,7 @@ def _extract_features(sample, query):
     return [sample.score, sample.doc_length, overlap, title_m, position]
 ```
 
-> **ملاحظة:** الميزتان المعتمدتان على المجموعة (Topic Detection · LTR) تُدرَّبان وتُحفظان **لكلٍّ** من Quora وFEVER، بينما البقية تعمل على المجموعتين تلقائياً.
+> **ملاحظة:** الميزة المعتمدة على المجموعة (LTR) تُدرَّب وتُحفظ **لكلٍّ** من Quora وFEVER عبر `data/train_advanced.py`، بينما RAG وMultilingual يعملان على المجموعتين تلقائياً.
 
 ---
 
@@ -460,7 +423,7 @@ def _extract_features(sample, query):
 - **اختيار مجموعة البيانات** قبل تنفيذ الاستعلام.
 - **اختيار نموذج التمثيل** (بما فيه الهجين تسلسلي/متوازي).
 - **التحكم بمعاملات BM25** (`k1`, `b`) من الواجهة.
-- خيار تنفيذ الطلبات الأساسية فقط أو مع الميزات الإضافية (LTR · Personalization · Refinement).
+- خيار تنفيذ الطلبات الأساسية فقط أو مع الميزات الإضافية (LTR · Refinement).
 - **عرض كل وثيقة بنصّها الأصلي مع الـ doc_id** الخاص بها.
 
 ```jsx
@@ -484,7 +447,7 @@ python data/prefetch_models.py     # تنزيل كل النماذج وموارد
 
 ## 14. الخاتمة والمراجع
 
-قُدِّم نظام استرجاع معلومات متكامل بمعمارية SOA (15 خدمة)، يدعم ست طرق تمثيل (TF-IDF · BM25 · BERT · Word2Vec · هجين تسلسلي/متوازي)، مع تخزين الوثائق الأصلية في MongoDB وقراءتها بالـ ID، وتقييم قياسي على مجموعتَي Quora وFEVER، و10 ميزات إضافية، وواجهة تفاعلية.
+قُدِّم نظام استرجاع معلومات متكامل بمعمارية SOA (9 خدمات)، يدعم ست طرق تمثيل (TF-IDF · BM25 · BERT · Word2Vec · هجين تسلسلي/متوازي)، مع تخزين الوثائق الأصلية في MongoDB وقراءتها بالـ ID، وتقييم قياسي على مجموعتَي Quora وFEVER، و3 ميزات إضافية (RAG · Multilingual · LTR)، وواجهة تفاعلية.
 
 **المراجع:**
 - BEIR Benchmark · ir-datasets — https://ir-datasets.com
