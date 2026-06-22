@@ -18,17 +18,18 @@ function ScoreBar({ score, maxScore }) {
   );
 }
 
-function ResultCard({ result, rank, maxScore }) {
-  const [expanded, setExpanded] = useState(false);
+function ResultCard({ result, rank, maxScore, onOpen }) {
   const fullContent = result.content || result.snippet || "";
   const hasContent = fullContent.length > 0;
-  const isLong = fullContent.length > 220;
   const displayTitle = result.title && result.title !== result.doc_id
     ? result.title
     : null;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-4 hover:border-blue-300 hover:shadow-sm transition-all">
+    <div onClick={() => onOpen(result)}
+      title="Click to open the full original document"
+      className="bg-white border border-gray-200 rounded-xl p-4 cursor-pointer group
+                 hover:border-blue-400 hover:shadow-md transition-all">
       <div className="flex items-start gap-3">
         {/* Rank badge */}
         <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white text-sm font-bold
@@ -38,29 +39,24 @@ function ResultCard({ result, rank, maxScore }) {
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          {displayTitle ? (
+          {displayTitle && (
             <p className="font-semibold text-gray-900 text-sm leading-snug">
               {displayTitle}
             </p>
-          ) : (
-            <p className="font-mono text-xs text-gray-400">doc_id: {result.doc_id}</p>
           )}
 
           {hasContent && (
-            <>
-              <p className={`text-gray-700 text-sm mt-1.5 leading-relaxed whitespace-pre-wrap ${expanded ? "" : "line-clamp-3"}`}>
-                {fullContent}
-              </p>
-              {isLong && (
-                <button onClick={() => setExpanded(!expanded)}
-                  className="text-xs text-blue-600 hover:text-blue-700 font-semibold mt-1">
-                  {expanded ? "▲ Hide full document" : "▼ Show full document"}
-                </button>
-              )}
-            </>
+            <p className="text-gray-700 text-sm mt-1.5 leading-relaxed line-clamp-2">
+              {fullContent}
+            </p>
           )}
 
-          <p className="text-xs text-gray-400 font-mono mt-1.5">ID: {result.doc_id}</p>
+          <div className="flex items-center gap-2 mt-2">
+            <span className="text-xs text-gray-400 font-mono">ID: {result.doc_id}</span>
+            <span className="text-xs font-semibold text-blue-600 group-hover:underline">
+              📄 Open full document →
+            </span>
+          </div>
         </div>
 
         {/* Score */}
@@ -69,6 +65,46 @@ function ResultCard({ result, rank, maxScore }) {
             {result.score.toFixed(4)}
           </p>
           <ScoreBar score={result.score} maxScore={maxScore} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DocumentModal({ doc, onClose }) {
+  if (!doc) return null;
+  const content = doc.content || doc.snippet || "(no original content available)";
+  const hasTitle = doc.title && doc.title !== doc.doc_id;
+
+  return (
+    <div onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 p-5 border-b border-gray-200">
+          <div className="min-w-0">
+            <p className="text-xs font-mono text-gray-400">Document ID: {doc.doc_id}</p>
+            {hasTitle && (
+              <h3 className="font-bold text-gray-900 mt-1 leading-snug">{doc.title}</h3>
+            )}
+          </div>
+          <button onClick={onClose}
+            className="flex-shrink-0 w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-500
+                       flex items-center justify-center text-2xl leading-none">×</button>
+        </div>
+        {/* Full original document */}
+        <div className="p-5 overflow-y-auto">
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
+            Original document
+          </p>
+          <p className="text-gray-800 text-sm leading-relaxed whitespace-pre-wrap">
+            {content}
+          </p>
+        </div>
+        {/* Footer */}
+        <div className="px-5 py-3 border-t border-gray-200 text-xs text-gray-400">
+          {content.length.toLocaleString()} characters · read directly from the document store
         </div>
       </div>
     </div>
@@ -95,6 +131,8 @@ function SkeletonCard() {
 }
 
 export default function ResultsView({ data, loading, error }) {
+  const [openDoc, setOpenDoc] = useState(null);
+
   if (loading) {
     return (
       <div className="space-y-2">
@@ -170,10 +208,13 @@ export default function ResultsView({ data, loading, error }) {
       ) : (
         <div className="space-y-2">
           {results.map(r => (
-            <ResultCard key={r.doc_id} result={r} rank={r.rank} maxScore={maxScore} />
+            <ResultCard key={r.doc_id} result={r} rank={r.rank} maxScore={maxScore} onOpen={setOpenDoc} />
           ))}
         </div>
       )}
+
+      {/* Full original document viewer */}
+      <DocumentModal doc={openDoc} onClose={() => setOpenDoc(null)} />
     </div>
   );
 }
