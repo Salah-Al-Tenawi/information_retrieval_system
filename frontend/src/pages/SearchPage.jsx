@@ -13,6 +13,8 @@ const DEFAULT_SETTINGS = {
   topK: 10,
   bm25_k1: 1.5,
   bm25_b: 0.75,
+  fusion: "rrf",                 // hybrid_parallel: "rrf" | "linear"
+  fusionWeights: [1, 1, 1, 1],   // linear weights: [tfidf, bm25, bert, word2vec]
   useRefinement: false,
   spellCorrect: true,
   expandSynonyms: false,
@@ -48,6 +50,8 @@ export default function SearchPage() {
         top_k:                settings.topK,
         bm25_k1:              settings.bm25_k1,
         bm25_b:               settings.bm25_b,
+        fusion:               settings.fusion,
+        fusion_weights:       settings.fusion === "linear" ? settings.fusionWeights : null,
         use_query_refinement: settings.useRefinement,
         correct_spelling:     settings.spellCorrect,
         expand_synonyms:      settings.expandSynonyms,

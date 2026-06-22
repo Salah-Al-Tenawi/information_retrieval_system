@@ -18,6 +18,8 @@ class SearchRequest(BaseModel):
     top_k: int = 10
     bm25_k1: float = 1.5
     bm25_b: float = 0.75
+    fusion: str = "rrf"                          # hybrid_parallel: "rrf" | "linear"
+    fusion_weights: list[float] | None = None    # linear weights: [tfidf, bm25, bert, word2vec]
     use_query_refinement: bool = False
     correct_spelling: bool = True
     expand_synonyms: bool = False
@@ -104,6 +106,8 @@ async def search(req: SearchRequest):
                 "top_k":    req.top_k,
                 "bm25_k1":  req.bm25_k1,
                 "bm25_b":   req.bm25_b,
+                "fusion":   req.fusion,
+                "fusion_weights": req.fusion_weights,
             },
             timeout=30.0,
         )

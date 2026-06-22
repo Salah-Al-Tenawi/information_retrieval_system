@@ -162,6 +162,44 @@ export default function SettingsPanel({ settings, onChange, onModelsLoaded }) {
         </div>
       )}
 
+      {/* Hybrid Parallel fusion control */}
+      {settings.model === "hybrid_parallel" && (
+        <div className="p-3 bg-red-50 rounded-xl border border-red-200 space-y-3">
+          <p className="text-xs font-semibold text-red-700 uppercase tracking-wide">Fusion Method</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {[{ v: "rrf", l: "RRF" }, { v: "linear", l: "Linear (weighted)" }].map(({ v, l }) => (
+              <button key={v} onClick={() => set("fusion", v)}
+                className={`py-1.5 px-2 rounded-lg border-2 text-xs font-medium transition-all
+                  ${settings.fusion === v
+                    ? "border-red-500 bg-red-100 text-red-700"
+                    : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"}`}>
+                {l}
+              </button>
+            ))}
+          </div>
+          {settings.fusion === "linear" && (
+            <div className="space-y-2">
+              <p className="text-xs text-red-600">Fusion weights (per model)</p>
+              {["TF-IDF", "BM25", "BERT", "Word2Vec"].map((label, i) => (
+                <div key={label}>
+                  <label className="block text-xs text-red-600 mb-0.5">
+                    {label}: <strong>{(settings.fusionWeights || [1, 1, 1, 1])[i]}</strong>
+                  </label>
+                  <input type="range" min="0" max="2" step="0.1"
+                    value={(settings.fusionWeights || [1, 1, 1, 1])[i]}
+                    onChange={(e) => {
+                      const w = [...(settings.fusionWeights || [1, 1, 1, 1])];
+                      w[i] = +e.target.value;
+                      set("fusionWeights", w);
+                    }}
+                    className="w-full accent-red-600" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Query Refinement */}
       <div>
         <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">

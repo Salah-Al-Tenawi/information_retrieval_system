@@ -36,7 +36,8 @@ class SearchRequest(BaseModel):
     top_k: int = 10
     bm25_k1: float = 1.5
     bm25_b: float = 0.75
-    fusion: str = "rrf"
+    fusion: str = "rrf"                          # hybrid_parallel: "rrf" | "linear"
+    fusion_weights: list[float] | None = None    # linear weights, order: [tfidf, bm25, bert, word2vec]
 
 
 class SearchResponse(BaseModel):
@@ -195,6 +196,9 @@ def search(req: SearchRequest):
 
     if req.model == ModelType.bm25:
         results = retriever.retrieve(req.query, top_k=req.top_k, k1=req.bm25_k1, b=req.bm25_b)
+    elif req.model == ModelType.hybrid_parallel:
+        results = retriever.retrieve(req.query, top_k=req.top_k,
+                                     fusion=req.fusion, weights=req.fusion_weights)
     else:
         results = retriever.retrieve(req.query, top_k=req.top_k)
 
