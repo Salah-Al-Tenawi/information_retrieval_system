@@ -19,7 +19,9 @@ class RAGRequest(BaseModel):
 
 @router.post("/query")
 async def rag_query(req: RAGRequest):
-    async with httpx.AsyncClient(timeout=60.0) as client:
+    # First call loads flan-t5 lazily (cold start can take >60s); allow ample
+    # time so the gateway doesn't return 500 before the model finishes loading.
+    async with httpx.AsyncClient(timeout=180.0) as client:
         resp = await client.post(f"{RAG_URL}/rag/query", json=req.model_dump())
         if resp.status_code != 200:
             raise HTTPException(resp.status_code, resp.text)
