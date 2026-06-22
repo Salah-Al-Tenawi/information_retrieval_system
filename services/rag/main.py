@@ -46,26 +46,28 @@ async def _preprocess(client: httpx.AsyncClient, text: str) -> str:
         pass
     return text
 
-_generator = None   # lazy-loaded transformers pipeline
+_generator = None   # lazy-loaded (tokenizer, model) tuple
 _generator_error: str | None = None
+_GEN_MODEL = "google/flan-t5-small"
 
 
 # ── Generator (lazy) ─────────────────────────────────────────────────────────
 
 def _get_generator():
+    """Load flan-t5 directly via AutoModelForSeq2SeqLM (not the pipeline task
+    registry — newer transformers dropped the "text2text-generation" task).
+    Works fully offline from the local HF cache."""
     global _generator, _generator_error
     if _generator is not None:
         return _generator
     if _generator_error:
         return None
     try:
-        from transformers import pipeline as hf_pipeline
-        _generator = hf_pipeline(
-            "text2text-generation",
-            model="google/flan-t5-small",
-            max_new_tokens=150,
-            do_sample=False,
-        )
+        from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+        tokenizer = AutoTokenizer.from_pretrained(_GEN_MODEL)
+        model = AutoModelForSeq2SeqLM.from_pretrained(_GEN_MODEL)
+        model.eval()
+        _generator = (tokenizer, model)
         return _generator
     except Exception as exc:
         _generator_error = str(exc)
@@ -91,13 +93,18 @@ def _generate_answer(question: str, context: str) -> tuple[str, str]:
     """Return (answer, method)."""
     gen = _get_generator()
     if gen is not None:
+        import torch
+        tokenizer, model = gen
         prompt = (
             f"Answer the question based on the context below.\n\n"
             f"Context: {context[:1000]}\n\n"
             f"Question: {question}\n\nAnswer:"
         )
-        out = gen(prompt, max_new_tokens=150)
-        return out[0]["generated_text"].strip(), "flan-t5-small"
+        inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512)
+        with torch.no_grad():
+            output_ids = model.generate(**inputs, max_new_tokens=150, do_sample=False)
+        answer = tokenizer.decode(output_ids[0], skip_special_tokens=True).strip()
+        return answer, "flan-t5-small"
     # Fallback
     answer = _extractive_answer(question, [context])
     return answer, "extractive"

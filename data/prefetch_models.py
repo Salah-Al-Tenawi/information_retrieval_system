@@ -40,10 +40,14 @@ def fetch_sentence_transformers() -> bool:
 
 
 def fetch_rag_generator() -> bool:
+    # Load the model+tokenizer directly (not the pipeline task registry — newer
+    # transformers dropped the "text2text-generation" task). Matches how the RAG
+    # service loads it at runtime, and populates the same HF cache.
     try:
-        from transformers import pipeline
+        from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
         print(f"  [RAG] {RAG_MODEL} ...", flush=True)
-        pipeline("text2text-generation", model=RAG_MODEL)
+        AutoTokenizer.from_pretrained(RAG_MODEL)
+        AutoModelForSeq2SeqLM.from_pretrained(RAG_MODEL)
         print("    OK")
         return True
     except Exception as e:
