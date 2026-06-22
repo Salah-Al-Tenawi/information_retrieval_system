@@ -45,7 +45,8 @@ async def _preprocess(client: httpx.AsyncClient, text: str,
 
 async def _enrich_results(client: httpx.AsyncClient,
                           dataset: str, results: list[dict]) -> list[dict]:
-    """Fetch snippet + title for each result from the indexing document store."""
+    """Fetch title + snippet + full original content for each result from the
+    indexing document store (full content is shown inline on the UI)."""
     if not results:
         return results
     doc_ids = [r["doc_id"] for r in results]
@@ -62,6 +63,7 @@ async def _enrich_results(client: httpx.AsyncClient,
                 info = docs.get(r["doc_id"], {})
                 r["title"]   = info.get("title", r["doc_id"])
                 r["snippet"] = info.get("snippet", "")
+                r["content"] = info.get("content", "")
     except Exception:
         pass
     return results

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const MODEL_COLORS = {
   tfidf:            "bg-blue-100 text-blue-700",
   bm25:             "bg-green-100 text-green-700",
@@ -17,7 +19,10 @@ function ScoreBar({ score, maxScore }) {
 }
 
 function ResultCard({ result, rank, maxScore }) {
-  const hasSnippet = result.snippet && result.snippet.length > 0;
+  const [expanded, setExpanded] = useState(false);
+  const fullContent = result.content || result.snippet || "";
+  const hasContent = fullContent.length > 0;
+  const isLong = fullContent.length > 220;
   const displayTitle = result.title && result.title !== result.doc_id
     ? result.title
     : null;
@@ -41,10 +46,18 @@ function ResultCard({ result, rank, maxScore }) {
             <p className="font-mono text-xs text-gray-400">doc_id: {result.doc_id}</p>
           )}
 
-          {hasSnippet && (
-            <p className="text-gray-600 text-sm mt-1.5 leading-relaxed line-clamp-2">
-              {result.snippet}
-            </p>
+          {hasContent && (
+            <>
+              <p className={`text-gray-700 text-sm mt-1.5 leading-relaxed whitespace-pre-wrap ${expanded ? "" : "line-clamp-3"}`}>
+                {fullContent}
+              </p>
+              {isLong && (
+                <button onClick={() => setExpanded(!expanded)}
+                  className="text-xs text-blue-600 hover:text-blue-700 font-semibold mt-1">
+                  {expanded ? "▲ Hide full document" : "▼ Show full document"}
+                </button>
+              )}
+            </>
           )}
 
           <p className="text-xs text-gray-400 font-mono mt-1.5">ID: {result.doc_id}</p>

@@ -210,8 +210,9 @@ def get_documents_batch(dataset: str, doc_ids: list[str]):
             title = entry.get("title") or text[:60] + "..."
             snippet = text[:200] + ("..." if len(text) > 200 else "")
         else:
-            title, snippet = d, ""
-        out.append({"doc_id": d, "title": title, "snippet": snippet})
+            text, title, snippet = "", d, ""
+        # `content` is the FULL original document text for inline display on the UI.
+        out.append({"doc_id": d, "title": title, "snippet": snippet, "content": text})
     return out
 
 
