@@ -1,9 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import (
-    search, index, evaluate, cluster,
-    multilingual, topics, personalization,
-    ltr, crawl, distributed, rag, agents,
+    search, index, evaluate,
+    multilingual, ltr, rag,
 )
 
 app = FastAPI(
@@ -23,17 +22,11 @@ app.add_middleware(
 app.include_router(search.router)
 app.include_router(index.router)
 app.include_router(evaluate.router)
-app.include_router(cluster.router)
 
-# Additional features
+# Additional features (presentation set: RAG + Multilingual + LTR)
 app.include_router(multilingual.router)
-app.include_router(topics.router)
-app.include_router(personalization.router)
 app.include_router(ltr.router)
-app.include_router(crawl.router)
-app.include_router(distributed.router)
 app.include_router(rag.router)
-app.include_router(agents.router)
 
 
 @app.get("/health")
@@ -52,15 +45,9 @@ def root():
             "retrieval":      ":8003",
             "ranking":        ":8004",
             "query_refinement": ":8005",
-            "clustering":     ":8006",
             "multilingual":   ":8007",
-            "topic_detection": ":8008",
-            "personalization": ":8009",
             "ltr":            ":8010",
-            "crawling":       ":8011",
-            "distributed_ir": ":8012",
             "rag":            ":8013",
-            "agents":         ":8014",
         },
     }
 

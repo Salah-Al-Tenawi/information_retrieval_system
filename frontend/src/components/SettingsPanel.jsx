@@ -196,20 +196,6 @@ export default function SettingsPanel({ settings, onChange, onModelsLoaded }) {
             <span className="text-sm text-gray-600">LTR re-ranking</span>
             <span className="ml-auto text-xs text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded">GBR</span>
           </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={settings.usePersonalization || false}
-              onChange={(e) => set("usePersonalization", e.target.checked)}
-              className="rounded accent-indigo-600 w-4 h-4 cursor-pointer" />
-            <span className="text-sm text-gray-600">Personalization</span>
-            <span className="ml-auto text-xs text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">Profile</span>
-          </label>
-          {settings.usePersonalization && (
-            <input type="text" placeholder="User ID (e.g. user_1)"
-              value={settings.userId || ""}
-              onChange={(e) => set("userId", e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs
-                         focus:outline-none focus:ring-2 focus:ring-indigo-500 mt-1"/>
-          )}
         </div>
       </div>
     </div>

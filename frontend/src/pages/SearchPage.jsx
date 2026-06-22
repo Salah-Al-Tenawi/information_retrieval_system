@@ -4,7 +4,6 @@ import SettingsPanel from "../components/SettingsPanel";
 import ResultsView from "../components/ResultsView";
 import QueryHistory from "../components/QueryHistory";
 import CompareView from "../components/CompareView";
-import ClustersView from "../components/ClustersView";
 import { useQueryHistory } from "../hooks/useQueryHistory";
 import { api } from "../api";
 
@@ -18,8 +17,6 @@ const DEFAULT_SETTINGS = {
   spellCorrect: true,
   expandSynonyms: false,
   useLTR: false,
-  usePersonalization: false,
-  userId: "user_1",
 };
 
 const TABS = [
@@ -35,9 +32,6 @@ export default function SearchPage() {
   const [latency, setLatency]         = useState(null);
   const [tab, setTab]                 = useState("search");
   const [availableModels, setAvailableModels] = useState([]);
-  const [clusters, setClusters]       = useState(null);
-  const [clusterLoading, setClusterLoading] = useState(false);
-  const [showClusters, setShowClusters] = useState(false);
   const { history, push, clear }      = useQueryHistory();
   const searchBarRef                  = useRef();
 
@@ -68,18 +62,8 @@ export default function SearchPage() {
         } catch { /* silently skip if no model trained */ }
       }
 
-      // Optional: Personalization re-ranking
-      if (settings.usePersonalization && settings.userId && finalData.results?.length > 0) {
-        try {
-          await api.personalizationRecord(settings.userId, query);
-          const pData = await api.personalizationRerank(settings.userId, finalData.results, settings.topK);
-          if (pData.personalized) finalData = { ...finalData, results: pData.results };
-        } catch { /* silently skip */ }
-      }
-
       setResults(finalData);
       setLatency(Math.round(performance.now() - t0));
-      setClusters(null);
       push(query, settings.dataset, settings.model);
     } catch (e) {
       setError(e.message);
@@ -91,21 +75,6 @@ export default function SearchPage() {
   const handleHistorySelect = (entry) => {
     setSettings(prev => ({ ...prev, dataset: entry.dataset, model: entry.model }));
     handleSearch(entry.query);
-  };
-
-  const handleCluster = async () => {
-    if (!results?.results?.length) return;
-    setClusterLoading(true);
-    setShowClusters(true);
-    try {
-      const doc_ids = results.results.map(r => r.doc_id);
-      const data = await api.clusterResults(doc_ids, settings.dataset);
-      setClusters(data.clusters || []);
-    } catch {
-      setClusters([]);
-    } finally {
-      setClusterLoading(false);
-    }
   };
 
   return (
@@ -179,33 +148,10 @@ export default function SearchPage() {
                     {results.results?.length || 0} results returned
                   </span>
                 )}
-                {/* Cluster button */}
-                {results?.results?.length >= 2 && (
-                  <button onClick={handleCluster} disabled={clusterLoading}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium
-                                border transition-colors ml-auto
-                      ${showClusters
-                        ? "bg-indigo-600 text-white border-indigo-600"
-                        : "bg-white text-indigo-600 border-indigo-300 hover:bg-indigo-50"}`}>
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                    </svg>
-                    {clusterLoading ? "Clustering..." : showClusters ? "Hide Clusters" : "Cluster Results"}
-                  </button>
-                )}
               </div>
             )}
 
             <ResultsView data={results} loading={loading} error={error} />
-
-            {showClusters && (
-              <ClustersView
-                clusters={clusters}
-                results={results?.results || []}
-                loading={clusterLoading}
-              />
-            )}
           </>
         )}
 

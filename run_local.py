@@ -7,7 +7,7 @@ backend services have had time to initialize.
 Usage:
     python run_local.py                # start all services
     python run_local.py --no-frontend  # skip frontend
-    python run_local.py --core-only    # start only the 6 core services
+    python run_local.py --core-only    # start only the 5 core services + Gateway
     python run_local.py --service preprocessing  # start one service only
 """
 
@@ -35,19 +35,13 @@ CORE_SERVICES = [
     {"name": "Retrieval",       "port": 8003, "dir": "services/retrieval",        "args": ["main:app", "--port", "8003"]},
     {"name": "Ranking",         "port": 8004, "dir": "services/ranking",          "args": ["main:app", "--port", "8004"]},
     {"name": "QueryRefinement", "port": 8005, "dir": "services/query_refinement", "args": ["main:app", "--port", "8005"]},
-    {"name": "Clustering",      "port": 8006, "dir": "services/clustering",       "args": ["main:app", "--port", "8006"]},
 ]
 
-# ── Additional feature services ───────────────────────────────────────────────
+# ── Additional feature services (presentation set: RAG + Multilingual + LTR) ───
 EXTRA_SERVICES = [
     {"name": "Multilingual",    "port": 8007, "dir": "services/multilingual",    "args": ["main:app", "--port", "8007"]},
-    {"name": "TopicDetection",  "port": 8008, "dir": "services/topic_detection", "args": ["main:app", "--port", "8008"]},
-    {"name": "Personalization", "port": 8009, "dir": "services/personalization", "args": ["main:app", "--port", "8009"]},
     {"name": "LTR",             "port": 8010, "dir": "services/ltr",             "args": ["main:app", "--port", "8010"]},
-    {"name": "Crawling",        "port": 8011, "dir": "services/crawling",        "args": ["main:app", "--port", "8011"]},
-    {"name": "DistributedIR",   "port": 8012, "dir": "services/distributed_ir",  "args": ["main:app", "--port", "8012"]},
     {"name": "RAG",             "port": 8013, "dir": "services/rag",             "args": ["main:app", "--port", "8013"]},
-    {"name": "Agents",          "port": 8014, "dir": "services/agents",          "args": ["main:app", "--port", "8014"]},
     # Gateway last — depends on all other services
     {"name": "Gateway",         "port": 8000, "dir": "services/gateway",         "args": ["main:app", "--port", "8000"]},
 ]
@@ -97,7 +91,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run IR System services locally")
     parser.add_argument("--no-frontend", action="store_true", help="Skip frontend")
     parser.add_argument("--no-reload",   action="store_true", help="Disable uvicorn --reload")
-    parser.add_argument("--core-only",   action="store_true", help="Start only the 6 core services + Gateway")
+    parser.add_argument("--core-only",   action="store_true", help="Start only the 5 core services + Gateway")
     parser.add_argument("--service", choices=ALL_NAMES, help="Start a single service only")
     args = parser.parse_args()
 
@@ -130,8 +124,9 @@ def main() -> None:
 │  API Docs    →  http://localhost:8000/docs      │
 │  Gateway     →  http://localhost:8000           │
 │                                                 │
-│  Core services : 8001 – 8006                    │
-│  Extra features: 8007 – 8014                    │
+│  Core services : 8001 – 8005                    │
+│  Features      : Multilingual 8007 · LTR 8010   │
+│                  RAG 8013                        │
 │                                                 │
 │  Press Ctrl+C to stop all services              │
 └─────────────────────────────────────────────────┘

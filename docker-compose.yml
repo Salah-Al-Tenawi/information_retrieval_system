@@ -33,30 +33,18 @@ services:
       - RETRIEVAL_URL=http://retrieval:8003
       - RANKING_URL=http://ranking:8004
       - QUERY_REFINEMENT_URL=http://query_refinement:8005
-      - CLUSTERING_URL=http://clustering:8006
       - MULTILINGUAL_URL=http://multilingual:8007
-      - TOPIC_DETECTION_URL=http://topic_detection:8008
-      - PERSONALIZATION_URL=http://personalization:8009
       - LTR_URL=http://ltr:8010
-      - CRAWLING_URL=http://crawling:8011
-      - DISTRIBUTED_IR_URL=http://distributed_ir:8012
       - RAG_URL=http://rag:8013
-      - AGENTS_URL=http://agents:8014
     depends_on:
       - preprocessing
       - indexing
       - retrieval
       - ranking
       - query_refinement
-      - clustering
       - multilingual
-      - topic_detection
-      - personalization
       - ltr
-      - crawling
-      - distributed_ir
       - rag
-      - agents
     networks:
       - ir_network
 
@@ -113,14 +101,7 @@ services:
     networks:
       - ir_network
 
-  clustering:
-    build: ./services/clustering
-    ports:
-      - "8006:8006"
-    networks:
-      - ir_network
-
-  # ── Additional feature services ──────────────────────────────────────────
+  # ── Additional feature services (presentation set: RAG + Multilingual + LTR) ─
 
   multilingual:
     build: ./services/multilingual
@@ -128,22 +109,6 @@ services:
       - "8007:8007"
     volumes:
       - data_volume:/app/data
-    networks:
-      - ir_network
-
-  topic_detection:
-    build: ./services/topic_detection
-    ports:
-      - "8008:8008"
-    volumes:
-      - data_volume:/app/data
-    networks:
-      - ir_network
-
-  personalization:
-    build: ./services/personalization
-    ports:
-      - "8009:8009"
     networks:
       - ir_network
 
@@ -156,24 +121,6 @@ services:
     networks:
       - ir_network
 
-  crawling:
-    build: ./services/crawling
-    ports:
-      - "8011:8011"
-    environment:
-      - INDEXING_URL=http://indexing:8002
-    networks:
-      - ir_network
-
-  distributed_ir:
-    build: ./services/distributed_ir
-    ports:
-      - "8012:8012"
-    environment:
-      - RETRIEVAL_URL=http://retrieval:8003
-    networks:
-      - ir_network
-
   rag:
     build: ./services/rag
     ports:
@@ -182,17 +129,6 @@ services:
       - data_volume:/app/data
     environment:
       - RETRIEVAL_URL=http://retrieval:8003
-      - INDEXING_URL=http://indexing:8002
-    networks:
-      - ir_network
-
-  agents:
-    build: ./services/agents
-    ports:
-      - "8014:8014"
-    environment:
-      - RETRIEVAL_URL=http://retrieval:8003
-      - QUERY_REFINEMENT_URL=http://query_refinement:8005
       - INDEXING_URL=http://indexing:8002
     networks:
       - ir_network
