@@ -64,6 +64,11 @@ def _launch_uvicorn(svc: dict, reload: bool = True, offline: bool = True) -> sub
         # with: python data/prefetch_models.py
         env.setdefault("HF_HUB_OFFLINE", "1")
         env.setdefault("TRANSFORMERS_OFFLINE", "1")
+    if svc["name"] == "Retrieval":
+        # Pre-load the indexes at startup (background thread) so the UI finds
+        # ready datasets without a manual /load. Override with the env var,
+        # e.g. set AUTO_LOAD_DATASETS=quora  (single dataset = faster/lighter).
+        env.setdefault("AUTO_LOAD_DATASETS", "quora,touche")
     return subprocess.Popen(cmd, cwd=cwd, env=env)
 
 
