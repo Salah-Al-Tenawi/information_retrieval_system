@@ -15,7 +15,6 @@ import sys
 
 HF_MODELS = {
     "BERT retrieval":   "sentence-transformers/all-MiniLM-L6-v2",
-    "Multilingual":     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
 }
 RAG_MODEL = "google/flan-t5-small"
 NLTK_RESOURCES = ["stopwords", "punkt", "punkt_tab", "wordnet", "omw-1.4"]

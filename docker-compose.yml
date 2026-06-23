@@ -33,7 +33,7 @@ services:
       - RETRIEVAL_URL=http://retrieval:8003
       - RANKING_URL=http://ranking:8004
       - QUERY_REFINEMENT_URL=http://query_refinement:8005
-      - MULTILINGUAL_URL=http://multilingual:8007
+      - CLUSTERING_URL=http://clustering:8006
       - LTR_URL=http://ltr:8010
       - RAG_URL=http://rag:8013
     depends_on:
@@ -42,7 +42,7 @@ services:
       - retrieval
       - ranking
       - query_refinement
-      - multilingual
+      - clustering
       - ltr
       - rag
     networks:
@@ -104,17 +104,12 @@ services:
     networks:
       - ir_network
 
-  # ── Additional feature services (presentation set: RAG + Multilingual + LTR) ─
+  # ── Additional feature services (presentation set: RAG + Clustering + LTR) ───
 
-  multilingual:
-    build: ./services/multilingual
+  clustering:
+    build: ./services/clustering
     ports:
-      - "8007:8007"
-    volumes:
-      - data_volume:/app/data
-    environment:
-      - HF_HUB_OFFLINE=1
-      - TRANSFORMERS_OFFLINE=1
+      - "8006:8006"
     networks:
       - ir_network
 

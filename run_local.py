@@ -37,9 +37,9 @@ CORE_SERVICES = [
     {"name": "QueryRefinement", "port": 8005, "dir": "services/query_refinement", "args": ["main:app", "--port", "8005"]},
 ]
 
-# ── Additional feature services (presentation set: RAG + Multilingual + LTR) ───
+# ── Additional feature services (presentation set: RAG + Clustering + LTR) ─────
 EXTRA_SERVICES = [
-    {"name": "Multilingual",    "port": 8007, "dir": "services/multilingual",    "args": ["main:app", "--port", "8007"]},
+    {"name": "Clustering",      "port": 8006, "dir": "services/clustering",      "args": ["main:app", "--port", "8006"]},
     {"name": "LTR",             "port": 8010, "dir": "services/ltr",             "args": ["main:app", "--port", "8010"]},
     {"name": "RAG",             "port": 8013, "dir": "services/rag",             "args": ["main:app", "--port", "8013"]},
     # Gateway last — depends on all other services
@@ -134,7 +134,7 @@ def main() -> None:
 │  Gateway     →  http://localhost:8000           │
 │                                                 │
 │  Core services : 8001 – 8005                    │
-│  Features      : Multilingual 8007 · LTR 8010   │
+│  Features      : Clustering 8006 · LTR 8010     │
 │                  RAG 8013                        │
 │                                                 │
 │  Press Ctrl+C to stop all services              │

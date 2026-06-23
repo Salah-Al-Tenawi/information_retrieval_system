@@ -45,6 +45,9 @@ export const api = {
 
   compareModels: (evaluations) => post("/evaluate/compare", evaluations),
 
+  clusterResults: (doc_ids, dataset, max_clusters = 6) =>
+    post("/cluster/results", { doc_ids, dataset, max_clusters }),
+
   evaluationReport: () => get("/evaluate/report"),
 
   // ── LTR ──────────────────────────────────────────────────────────────────
@@ -61,10 +64,4 @@ export const api = {
     post("/rag/context", { query, dataset, model, top_k }),
 
   ragStatus: () => get("/rag/status"),
-
-  // ── Multilingual ─────────────────────────────────────────────────────────
-  multilingualSearch: (query, dataset, top_k = 10) =>
-    post("/multilingual/search", { query, dataset, top_k }),
-
-  multilingualLanguages: () => get("/multilingual/languages"),
 };

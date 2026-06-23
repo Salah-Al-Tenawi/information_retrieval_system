@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import (
     search, index, evaluate,
-    multilingual, ltr, rag,
+    cluster, ltr, rag,
 )
 
 app = FastAPI(
@@ -23,8 +23,8 @@ app.include_router(search.router)
 app.include_router(index.router)
 app.include_router(evaluate.router)
 
-# Additional features (presentation set: RAG + Multilingual + LTR)
-app.include_router(multilingual.router)
+# Additional features (presentation set: RAG + Clustering + LTR)
+app.include_router(cluster.router)
 app.include_router(ltr.router)
 app.include_router(rag.router)
 
@@ -45,7 +45,7 @@ def root():
             "retrieval":      ":8003",
             "ranking":        ":8004",
             "query_refinement": ":8005",
-            "multilingual":   ":8007",
+            "clustering":     ":8006",
             "ltr":            ":8010",
             "rag":            ":8013",
         },
