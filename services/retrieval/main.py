@@ -83,8 +83,15 @@ def _load_bm25(base: Path, dataset: str) -> bool:
     try:
         from retrievers.bm25_retriever import BM25Retriever
         data = _read_pickle(base / "bm25.pkl")
+        # Load the pre-built fast bm25s index if present (built by
+        # data/build_bm25s.py); otherwise BM25Retriever builds it on the fly.
+        index = None
+        idx_dir = base / "bm25s_index"
+        if idx_dir.exists():
+            import bm25s
+            index = bm25s.BM25.load(str(idx_dir))
         _retrievers[dataset]["bm25"] = BM25Retriever(
-            data["tokenized_docs"], data["doc_ids"], data["k1"], data["b"]
+            data["tokenized_docs"], data["doc_ids"], data["k1"], data["b"], index=index
         )
         return True
     except Exception as e:
