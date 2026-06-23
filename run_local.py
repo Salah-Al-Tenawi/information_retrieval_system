@@ -28,6 +28,12 @@ except Exception:
 
 ROOT = Path(__file__).parent
 
+# Always launch the services with the project's venv interpreter (which has all
+# the dependencies), even if run_local.py itself was started with a different
+# Python (e.g. the system `python`). Falls back to the current interpreter.
+_VENV_PY = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+PYEXE = str(_VENV_PY) if _VENV_PY.exists() else sys.executable
+
 # ── Core services (always started) ───────────────────────────────────────────
 CORE_SERVICES = [
     {"name": "Preprocessing",   "port": 8001, "dir": "services/preprocessing",   "args": ["main:app", "--port", "8001"]},
@@ -54,7 +60,7 @@ FRONTEND = {"name": "Frontend", "port": 5173, "dir": "frontend"}
 
 def _launch_uvicorn(svc: dict, reload: bool = True, offline: bool = True) -> subprocess.Popen:
     cwd = ROOT / svc["dir"]
-    cmd = [sys.executable, "-m", "uvicorn", "--host", "0.0.0.0"] + svc["args"]
+    cmd = [PYEXE, "-m", "uvicorn", "--host", "0.0.0.0"] + svc["args"]
     if reload:
         cmd.append("--reload")
     env = {**os.environ, "PYTHONPATH": str(cwd)}
