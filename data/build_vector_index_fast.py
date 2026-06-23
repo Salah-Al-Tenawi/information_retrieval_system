@@ -5,6 +5,7 @@ Usage:
     python data/build_vector_index_fast.py --dataset quora --max-docs 100000
 """
 import argparse
+import gzip
 import pickle
 import time
 import numpy as np
@@ -31,6 +32,9 @@ def build(dataset: str, max_docs: int | None = None) -> None:
     # ── Load document store ───────────────────────────────
     print("  Loading document store...", end=" ", flush=True)
     with open(store_path, "rb") as f:
+        magic = f.read(2)
+    opener = gzip.open if magic == b"\x1f\x8b" else open   # support gzip-compressed pickles
+    with opener(store_path, "rb") as f:
         store: dict = pickle.load(f)
     print(f"{len(store):,} documents")
 
@@ -97,7 +101,7 @@ def build(dataset: str, max_docs: int | None = None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset",  default="quora",
-                        choices=["quora","fever","demo","test"])
+                        choices=["quora","fever","touche","demo","test"])
     parser.add_argument("--max-docs", type=int, default=None,
                         help="Limit docs (e.g. 100000 for faster test)")
     args = parser.parse_args()

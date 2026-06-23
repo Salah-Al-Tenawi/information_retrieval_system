@@ -6,7 +6,7 @@ Usage:
     python data/build_word2vec.py --dataset quora
     python data/build_word2vec.py --dataset quora --max-docs 100000
 """
-import argparse, pickle, re, unicodedata
+import argparse, gzip, pickle, re, unicodedata
 import numpy as np
 from pathlib import Path
 
@@ -43,6 +43,9 @@ def build(dataset: str, max_docs: int | None = None) -> None:
 
     print(f"Loading store for {dataset}...")
     with open(store_path, "rb") as f:
+        magic = f.read(2)
+    opener = gzip.open if magic == b"\x1f\x8b" else open   # support gzip-compressed pickles
+    with opener(store_path, "rb") as f:
         store: dict = pickle.load(f)
 
     doc_ids = list(store.keys())
@@ -104,7 +107,7 @@ def build(dataset: str, max_docs: int | None = None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset",  default="quora",
-                        choices=["quora","fever","demo"])
+                        choices=["quora","fever","touche","demo"])
     parser.add_argument("--max-docs", type=int, default=None)
     args = parser.parse_args()
     build(args.dataset, args.max_docs)
