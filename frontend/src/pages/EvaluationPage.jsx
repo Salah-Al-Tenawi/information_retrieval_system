@@ -8,7 +8,7 @@ import {
 const METRICS = ["MAP", "Recall", "P@10", "nDCG"];
 
 const SAMPLE = {
-  "fever": [
+  "touche": [
     { model: "TF-IDF",   MAP: 0.241, Recall: 0.612, "P@10": 0.431, nDCG: 0.387 },
     { model: "BM25",     MAP: 0.267, Recall: 0.648, "P@10": 0.462, nDCG: 0.421 },
     { model: "BERT",     MAP: 0.298, Recall: 0.681, "P@10": 0.489, nDCG: 0.453 },
@@ -150,8 +150,8 @@ export default function EvaluationPage() {
                 <option key={ds} value={ds}>{ds} ✓</option>
               ))
             : <>
-                <option value="fever">BEIR FEVER (5.4M docs)</option>
                 <option value="quora">BEIR Quora (522K docs)</option>
+                <option value="touche">BEIR Touché (382K docs)</option>
               </>
           }
         </select>
