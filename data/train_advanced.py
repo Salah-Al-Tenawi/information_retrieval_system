@@ -44,6 +44,7 @@ LTR_URL     = os.getenv("LTR_URL",     "http://localhost:8010")
 DATASETS = {
     "quora": "beir/quora/test",
     "fever": "beir/fever/test",
+    "touche": "beir/webis-touche2020/v2",
 }
 
 

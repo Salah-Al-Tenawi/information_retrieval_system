@@ -34,6 +34,7 @@ GATEWAY_URL = "http://localhost:8000"
 DATASETS = {
     "fever": "beir/fever/test",
     "quora": "beir/quora/test",
+    "touche": "beir/webis-touche2020/v2",
 }
 
 MODELS = ["tfidf", "bm25", "bert", "word2vec", "hybrid_serial", "hybrid_parallel"]
