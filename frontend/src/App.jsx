@@ -93,7 +93,7 @@ export default function App() {
       <footer className="border-t border-gray-200 bg-white py-3">
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between text-xs text-gray-400">
           <span>Information Retrieval System — University Project 2026</span>
-          <span>Quora · FEVER · 14 microservices</span>
+          <span>Quora · Touché · 9 microservices</span>
         </div>
       </footer>
     </div>

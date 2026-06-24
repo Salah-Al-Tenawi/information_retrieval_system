@@ -101,7 +101,7 @@ def build(dataset: str, max_docs: int | None = None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset",  default="quora",
-                        choices=["quora","fever","touche","demo","test"])
+                        choices=["quora","touche","demo","test"])
     parser.add_argument("--max-docs", type=int, default=None,
                         help="Limit docs (e.g. 100000 for faster test)")
     args = parser.parse_args()

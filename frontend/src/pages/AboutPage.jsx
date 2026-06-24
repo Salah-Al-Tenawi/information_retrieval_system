@@ -17,8 +17,8 @@ const MODELS = [
 ];
 
 const DATASETS = [
-  { name: "BEIR FEVER",  id: "beir/fever/test",  docs: "5.4M", queries: "6980", desc: "Wikipedia fact-verification (freely available)" },
-  { name: "BEIR Quora",  id: "beir/quora/test",  docs: "522K", queries: "10K",  desc: "Quora duplicate question detection (freely available)" },
+  { name: "BEIR Quora",   id: "beir/quora/test",            docs: "522K", queries: "10K", desc: "Quora duplicate question detection (freely available)" },
+  { name: "BEIR Touché",  id: "beir/webis-touche2020/v2",  docs: "382K", queries: "49",  desc: "Argument retrieval for controversial topics (freely available)" },
 ];
 
 export default function AboutPage() {

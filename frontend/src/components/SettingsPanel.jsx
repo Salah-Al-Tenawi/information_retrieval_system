@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { api } from "../api";
 
-const ALL_DATASETS = ["touche", "quora", "fever", "demo", "test", "test2"];
+const ALL_DATASETS = ["touche", "quora", "demo", "test", "test2"];
 
 const MODELS = [
   { value: "tfidf",            label: "TF-IDF (VSM)",            color: "blue" },

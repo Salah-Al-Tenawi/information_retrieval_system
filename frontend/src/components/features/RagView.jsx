@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { api } from "../../api";
 
-const DATASETS = ["quora", "fever", "demo"];
+const DATASETS = ["quora", "touche", "demo"];
 
 // A chat-style RAG interface: questions and generated answers accumulate
 // as a conversation thread, satisfying the "chat interface" requirement.
