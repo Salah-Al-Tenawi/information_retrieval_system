@@ -5,7 +5,7 @@ Much faster than download_datasets.py (one HTTP call per batch, not per doc).
 
 Usage:
     python data/fast_index.py --dataset quora
-    python data/fast_index.py --dataset fever --max-docs 250000
+    python data/fast_index.py --dataset touche
     python data/fast_index.py --dataset quora --batch-size 1000
 """
 

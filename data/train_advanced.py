@@ -1,7 +1,7 @@
 """
 Train the two *dataset-keyed* advanced features — Topic Detection (LDA) and
 Learning-to-Rank (GBR) — and persist a model for EACH dataset, so every
-advanced feature works on both Quora and FEVER (not just one).
+advanced feature works on both Quora and Touché (not just one).
 
 The other advanced features are dataset-agnostic and need no training:
   - Clustering        : clusters the doc_ids/texts passed in each request
