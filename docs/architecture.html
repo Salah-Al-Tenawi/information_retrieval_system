@@ -90,7 +90,7 @@ graph TB
     end
 
     subgraph EXTRA["  🚀  Additional Features  "]
-        ML["Multilingual\n————————\nmultilingual-MiniLM\n50+ languages\n:8007"]:::extra
+        CLU["Clustering\n————————\nK-Means + silhouette\nauto-label results\n:8006"]:::extra
         LTR["LTR\n————————\nGradientBoosting\n5 features\ntrain · rank\n:8010"]:::extra
         RAG["RAG\n————————\nflan-t5-small\nExtractive Fallback\n:8013"]:::extra
     end
@@ -103,7 +103,7 @@ graph TB
 
     subgraph DS["  📦  Datasets — BEIR  "]
         D1[("Quora\n522K docs + qrels")]:::dataset
-        D2[("FEVER\n250K docs + qrels")]:::dataset
+        D2[("Touché-2020\n382K docs + qrels")]:::dataset
     end
 
     USER -->|"HTTP"| FE
@@ -114,7 +114,7 @@ graph TB
     GW -->|"/search"| RET
     GW -->|"/evaluate"| RNK
     GW -->|"/refine"| QR
-    GW -->|"/multilingual"| ML
+    GW -->|"/cluster"| CLU
     GW -->|"/ltr"| LTR
     GW -->|"/rag"| RAG
 

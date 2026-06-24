@@ -194,7 +194,7 @@
 <tr><td>العضو 4</td><td>نماذج الاسترجاع الكثيفة والهجينة — BERT · Word2Vec · Hybrid (:8003)</td></tr>
 <tr><td>العضو 5</td><td>بوّابة الـ API · خدمة الترتيب والتقييم (:8000, :8004)</td></tr>
 <tr><td>العضو 6</td><td>تحسين الاستعلام · واجهة المستخدم (:8005, :5173)</td></tr>
-<tr><td>العضو 7</td><td>الميزات الإضافية الثلاث: RAG · Multilingual · LTR (:8013, :8007, :8010)</td></tr>
+<tr><td>العضو 7</td><td>الميزات الإضافية الثلاث: RAG · Clustering · LTR (:8013, :8006, :8010)</td></tr>
 </tbody></table>
 <br>
 <blockquote><strong>طريقة قراءة التقرير:</strong> كل بند مكتوب بالصيغة: <strong>الفكرة</strong> ثم <strong>طريقة التنفيذ</strong> ثم <strong>مقطع الكود</strong> المنفِّذ له (مع اسم الملف للرجوع/لقطة الشاشة).</blockquote>
@@ -226,19 +226,20 @@
 <br>
 <p>بُني النظام على <strong>مجموعتَي بيانات</strong> من معيار <a href="https://ir-datasets.com">ir-datasets</a> — كما يشترط المشروع (مجموعتان لا واحدة، وكلٌّ منها > 200K وثيقة، وتحوي qrels واستعلامات اختبار).</p>
 <br>
-<tr><th>الخاصية</th><th>Quora</th><th>FEVER</th></tr>
+<tr><th>الخاصية</th><th>Quora</th><th>Touché-2020</th></tr>
 <table><thead>
 </thead><tbody>
-<tr><td>المعرّف</td><td><code>beir/quora/test</code></td><td><code>beir/fever/test</code></td></tr>
-<tr><td>عدد الوثائق المفهرسة</td><td><strong>522,931</strong></td><td><strong>250,000</strong> (عيّنة من 5.4M)</td></tr>
-<tr><td>نوع المحتوى</td><td>أسئلة وأجوبة</td><td>ادعاءات للتحقق من وقائع</td></tr>
+<tr><td>المعرّف</td><td><code>beir/quora/test</code></td><td><code>beir/webis-touche2020/v2</code></td></tr>
+<tr><td>عدد الوثائق المفهرسة</td><td><strong>522,931</strong></td><td><strong>382,545</strong> (المجموعة كاملةً)</td></tr>
+<tr><td>استعلامات الاختبار</td><td>10,000</td><td>49 (مجموعة الاختبار الرسمية كاملةً)</td></tr>
+<tr><td>نوع المحتوى</td><td>أسئلة (كشف التكرار)</td><td>فقرات حجج لمواضيع جدلية</td></tr>
 <tr><td>qrels / استعلامات اختبار</td><td>✅</td><td>✅</td></tr>
-<tr><td>نوع الصلة</td><td>ثنائي (0/1)</td><td>ثنائي (0/1)</td></tr>
+<tr><td>نوع الصلة</td><td>ثنائي (0/1)</td><td>متدرّج (deep-judged)</td></tr>
 </tbody></table>
 <br>
-<p><strong>منهجية عيّنة FEVER:</strong> المجموعة الكاملة 5.4M وثيقة. لضمان تقييم سليم، فُهرست أولاً <strong>كل</strong> الوثائق المحكَّمة في qrels ثم استُكملت العيّنة إلى 250K — وإلا انهارت مقاييس التقييم إلى ~0.</p>
+<p><strong>المجموعتان طبيعيتان وكاملتان (بلا تقسيم):</strong> كلتاهما مجموعة اختبار BEIR معيارية تُستخدَم <strong>كاملةً</strong> مع qrels الرسمية — لا اقتطاع ولا اختلاق استعلامات. (Touché-2020 عددها الرسمي 49 موضوعاً، وهي عميقة الأحكام فالتقييم غنيّ لكل استعلام.)</p>
 <br>
-<blockquote>مجموعة <strong>Antique ممنوعة</strong> بموجب المتطلبات ولم تُستخدم.</blockquote>
+<blockquote>مجموعة <strong>Antique ممنوعة</strong> بموجب المتطلبات ولم تُستخدم. (استُبدلت FEVER سابقاً لأنها كانت تتطلّب تقسيم 5.4M، وهو ما يُعاقَب عليه.)</blockquote>
 <br>
 <hr>
 <br>
@@ -257,7 +258,7 @@
 <tr><td>Retrieval</td><td>8003</td><td>نماذج الاسترجاع الستة</td></tr>
 <tr><td>Ranking & Evaluation</td><td>8004</td><td>الترتيب والمقاييس</td></tr>
 <tr><td>Query Refinement</td><td>8005</td><td>تصحيح/توسيع الاستعلام</td></tr>
-<tr><td>Multilingual · LTR · RAG</td><td>8007 · 8010 · 8013</td><td>الميزات الإضافية الثلاث</td></tr>
+<tr><td>Clustering · LTR · RAG</td><td>8006 · 8010 · 8013</td><td>الميزات الإضافية الثلاث</td></tr>
 </tbody></table>
 <br>
 <p><strong>طريقة التواصل (مثال من بوّابة الـ API):</strong> الخدمات لا تستدعي بعضها مباشرة، بل عبر طلبات HTTP غير متزامنة:</p>
@@ -543,26 +544,26 @@ def _ap(retrieved, relevant):
     return min(1.0, total / len(relevant))
 </code></pre>
 <br>
-<p><strong>النتائج الفعلية (عيّنة 50 استعلاماً لكل مجموعة):</strong></p>
+<p><strong>النتائج الفعلية</strong> (Quora: عيّنة 50 استعلاماً · Touché: مجموعة الاختبار الرسمية كاملةً 49 استعلاماً) — مُحسوبة بـ qrels المعيارية:</p>
 <br>
-<tr><th>Quora</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th><th></th><th>FEVER</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th></tr>
+<tr><th>Quora</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th><th></th><th>Touché</th><th>MAP</th><th>Recall</th><th>P@10</th><th>nDCG</th></tr>
 <table><thead>
 </thead><tbody>
-<tr><td>TF-IDF</td><td>0.660</td><td>0.996</td><td>0.118</td><td>0.783</td><td></td><td>TF-IDF</td><td>0.574</td><td>1.00</td><td>0.082</td><td>0.663</td></tr>
-<tr><td>BM25</td><td>0.673</td><td>0.995</td><td>0.114</td><td>0.785</td><td></td><td>BM25</td><td><strong>0.672</strong></td><td>1.00</td><td>0.096</td><td><strong>0.747</strong></td></tr>
-<tr><td>BERT</td><td>0.407</td><td>0.980</td><td>0.100</td><td>0.549</td><td></td><td>BERT</td><td>0.576</td><td>0.90</td><td>0.074</td><td>0.644</td></tr>
-<tr><td>Word2Vec</td><td>0.156</td><td>0.417</td><td>0.030</td><td>0.212</td><td></td><td>Word2Vec</td><td>0.047</td><td>0.45</td><td>0.006</td><td>0.103</td></tr>
-<tr><td>Hybrid-Serial</td><td>0.564</td><td>0.970</td><td>0.112</td><td>0.706</td><td></td><td>Hybrid-Serial</td><td>0.622</td><td>0.93</td><td>0.088</td><td>0.699</td></tr>
-<tr><td><strong>Hybrid-Parallel</strong></td><td><strong>0.690</strong></td><td>0.996</td><td><strong>0.138</strong></td><td><strong>0.789</strong></td><td></td><td>Hybrid-Parallel</td><td>0.608</td><td>1.00</td><td>0.096</td><td>0.702</td></tr>
+<tr><td>TF-IDF</td><td>0.660</td><td>0.996</td><td>0.118</td><td>0.783</td><td></td><td>TF-IDF</td><td>0.102</td><td>0.747</td><td>0.182</td><td>0.390</td></tr>
+<tr><td>BM25</td><td>0.673</td><td>0.995</td><td>0.114</td><td>0.785</td><td></td><td><strong>BM25</strong></td><td><strong>0.187</strong></td><td><strong>0.797</strong></td><td><strong>0.261</strong></td><td><strong>0.498</strong></td></tr>
+<tr><td>BERT</td><td>0.407</td><td>0.980</td><td>0.100</td><td>0.549</td><td></td><td>BERT</td><td>0.077</td><td>0.602</td><td>0.094</td><td>0.297</td></tr>
+<tr><td>Word2Vec</td><td>0.156</td><td>0.417</td><td>0.030</td><td>0.212</td><td></td><td>Word2Vec</td><td>0.037</td><td>0.482</td><td>0.063</td><td>0.228</td></tr>
+<tr><td>Hybrid-Serial</td><td>0.564</td><td>0.970</td><td>0.112</td><td>0.706</td><td></td><td>Hybrid-Serial</td><td>0.125</td><td>0.489</td><td>0.163</td><td>0.329</td></tr>
+<tr><td><strong>Hybrid-Parallel</strong></td><td><strong>0.690</strong></td><td>0.996</td><td><strong>0.138</strong></td><td><strong>0.789</strong></td><td></td><td>Hybrid-Parallel</td><td>0.146</td><td>0.786</td><td>0.202</td><td>0.449</td></tr>
 </tbody></table>
 <br>
-<p><strong>التحليل:</strong> يتفوّق <strong>Hybrid-Parallel</strong> على Quora (أعلى MAP/P@10/nDCG)، بينما يقود <strong>BM25</strong> على FEVER (ادعاءات قصيرة تخدم المطابقة المعجمية). Word2Vec الأضعف لاعتماده متوسط متجهات بسيط. يُجرى التقييم قبل/بعد الميزات عبر <code>data/run_before_after_eval.py</code>.</p>
+<p><strong>التحليل:</strong> يتفوّق <strong>Hybrid-Parallel</strong> على Quora (أعلى MAP/P@10/nDCG لأن دمج النماذج يخدم أسئلة التكرار)، بينما يقود <strong>BM25</strong> على Touché في كل المقاييس — وهي <strong>نتيجة معروفة أكاديمياً</strong>: استرجاع الحجج الطويلة يخدمه المطابقة المعجمية الدقيقة، وتضعف فيه النماذج الكثيفة (BERT). أي <strong>لا نموذج أفضل مطلقاً — يعتمد على طبيعة المجموعة</strong>. Word2Vec الأضعف لاعتماده متوسط متجهات بسيط. ودرجات Touché الأدنى عموماً تعكس <strong>صعوبة المهمّة</strong> لا ضعف النظام.</p>
 <br>
 <hr>
 <br>
 <h2>11. الميزات الإضافية</h2>
 <br>
-<p>يعرض هذا التقرير <strong>3 ميزات إضافية</strong> (RAG · Multilingual · LTR) — وهي ما يُقدَّم أمام اللجنة، إضافةً إلى مخازن المتجهات (Vector Stores) المُستخدَمة ضمن الاسترجاع وRAG.</p>
+<p>يعرض هذا التقرير <strong>3 ميزات إضافية</strong> (RAG · Clustering · LTR) — وهي ما يُقدَّم أمام اللجنة، إضافةً إلى مخازن المتجهات (Vector Stores) المُستخدَمة ضمن الاسترجاع وRAG.</p>
 <br>
 <h3>11.1 RAG (توليد معزَّز بالاسترجاع)</h3>
 <p><strong>الفكرة:</strong> استرجاع وثائق ثم توليد إجابة منها بنموذج <code>flan-t5-small</code>، مع رجوع لتلخيص استخلاصي.</p>
@@ -577,11 +578,14 @@ async def _retrieve(client, req):
 <h3>11.2 Vector Stores (مخازن متجهات)</h3>
 <p><strong>الفكرة:</strong> فهرس <strong>FAISS</strong> كثيف لمتجهات BERT (مذكور في 6.3) لبحث تقارب سريع.</p>
 <br>
-<h3>11.3 Multilingual (بحث متعدد اللغات)</h3>
-<p><strong>الفكرة:</strong> كشف لغة الاستعلام وترميزه بنموذج <code>paraphrase-multilingual-MiniLM</code> متعدد اللغات.</p>
+<h3>11.3 Documents Clustering (عنقدة النتائج)</h3>
+<p><strong>الفكرة:</strong> عنقدة نتائج البحث موضوعياً بـ <strong>K-Means</strong> على متجهات TF-IDF، مع اختيار عدد العناقيد تلقائياً عبر <strong>silhouette score</strong> وتسمية كل عنقود بأبرز مصطلحاته. لا تحتاج فهرساً مسبقاً ولا تدريباً — تعمل على المجموعتين فوراً.</p>
 <pre><code>
-# services/multilingual/main.py
-MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+# services/clustering/clusterer.py
+vec = TfidfVectorizer(max_features=5000, stop_words="english", ngram_range=(1, 2))
+matrix = vec.fit_transform(texts)
+k = self._best_k(matrix, max_k=max_clusters)          # اختيار k بـ silhouette
+labels = KMeans(n_clusters=k, random_state=42).fit_predict(matrix)
 </code></pre>
 <br>
 <h3>11.4 LTR (التعلّم على الترتيب)</h3>
@@ -594,7 +598,7 @@ def _extract_features(sample, query):
     return [sample.score, sample.doc_length, overlap, title_m, position]
 </code></pre>
 <br>
-<blockquote><strong>ملاحظة:</strong> الميزة المعتمدة على المجموعة (LTR) تُدرَّب وتُحفظ <strong>لكلٍّ</strong> من Quora وFEVER عبر <code>data/train_advanced.py</code>، بينما RAG وMultilingual يعملان على المجموعتين تلقائياً.</blockquote>
+<blockquote><strong>ملاحظة:</strong> الميزة المعتمدة على المجموعة (LTR) تُدرَّب وتُحفظ <strong>لكلٍّ</strong> من Quora وTouché عبر <code>data/train_advanced.py</code>، بينما RAG وClustering يعملان على المجموعتين تلقائياً بلا تدريب مسبق.</blockquote>
 <br>
 <hr>
 <br>
@@ -620,7 +624,7 @@ def _extract_features(sample, query):
 <br>
 <h2>13. التشغيل بدون إنترنت (Offline)</h2>
 <br>
-<p><strong>الفكرة:</strong> قد لا يتوفّر إنترنت وقت المقابلة، فيجب أن يعمل كل شيء محلياً. تُجلَب كل النماذج (BERT · Multilingual · flan-t5 · بيانات NLTK) مسبقاً عبر سكربت واحد، وتُخزَّن الوثائق في MongoDB محلي، فتعمل المنظومة كاملةً دون اتصال.</p>
+<p><strong>الفكرة:</strong> قد لا يتوفّر إنترنت وقت المقابلة، فيجب أن يعمل كل شيء محلياً. تُجلَب كل النماذج (BERT · flan-t5 · بيانات NLTK) مسبقاً عبر سكربت واحد، وتُخزَّن الوثائق في MongoDB محلي، فتعمل المنظومة كاملةً دون اتصال.</p>
 <br>
 <pre><code>
 python data/prefetch_models.py     # تنزيل كل النماذج وموارد NLTK إلى الكاش المحلي
@@ -630,7 +634,7 @@ python data/prefetch_models.py     # تنزيل كل النماذج وموارد
 <br>
 <h2>14. الخاتمة والمراجع</h2>
 <br>
-<p>قُدِّم نظام استرجاع معلومات متكامل بمعمارية SOA (9 خدمات)، يدعم ست طرق تمثيل (TF-IDF · BM25 · BERT · Word2Vec · هجين تسلسلي/متوازي)، مع تخزين الوثائق الأصلية في MongoDB وقراءتها بالـ ID، وتقييم قياسي على مجموعتَي Quora وFEVER، و3 ميزات إضافية (RAG · Multilingual · LTR)، وواجهة تفاعلية.</p>
+<p>قُدِّم نظام استرجاع معلومات متكامل بمعمارية SOA (9 خدمات)، يدعم ست طرق تمثيل (TF-IDF · BM25 · BERT · Word2Vec · هجين تسلسلي/متوازي)، مع تخزين الوثائق الأصلية في MongoDB وقراءتها بالـ ID، وتقييم قياسي على مجموعتَي Quora وTouché، و3 ميزات إضافية (RAG · Clustering · LTR)، وواجهة تفاعلية.</p>
 <br>
 <p><strong>المراجع:</strong></p>
 <ul>
