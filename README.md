@@ -206,17 +206,3 @@ Standard IR metrics computed with each dataset's **official qrels** (Quora: 50-q
 | NLP / Data | NLTK · ir-datasets (BEIR) · MongoDB |
 | Frontend | React · Vite · Tailwind CSS |
 | Infrastructure | Docker · docker-compose · offline-capable |
-
----
-
-## Team
-
-| Member | Responsibility |
-|--------|----------------|
-| Member 1 | Datasets + Preprocessing (:8001) |
-| Member 2 | Indexing + Document store / MongoDB (:8002) |
-| Member 3 | Retrieval — Sparse: TF-IDF · BM25 (:8003) |
-| Member 4 | Retrieval — Dense + Hybrid: BERT · Word2Vec · Hybrid (:8003) |
-| Member 5 | Gateway + Ranking & Evaluation (:8000, :8004) |
-| Member 6 | Query Refinement + Frontend (:8005, :5173) |
-| Member 7 | Advanced Features: RAG · Clustering · LTR (:8013, :8006, :8010) |
