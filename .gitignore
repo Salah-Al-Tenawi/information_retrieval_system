@@ -36,3 +36,4 @@ logs/
 
 notebooks/.ipynb_checkpoints/
 *.log.err
+.claude/
