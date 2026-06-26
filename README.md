@@ -1,9 +1,9 @@
 # Information Retrieval System 2026
 
 A full-featured Information Retrieval engine built with **Service-Oriented Architecture (SOA)** using Python and FastAPI.
-Supports TF-IDF, BM25, BERT embeddings, Word2Vec, Hybrid retrieval (Serial/Parallel), and 10 advanced IR
-features (RAG, Agents, Multilingual, Clustering, Topic Detection, Personalization, LTR, Crawling,
-Distributed IR, Vector Stores) across two large benchmark datasets (Quora 522K + FEVER 250K).
+It supports six retrieval models — TF-IDF, BM25, BERT embeddings, Word2Vec, and two Hybrid models (Serial / Parallel) —
+plus three advanced features (**RAG, Documents Clustering, Learning-to-Rank**), evaluated on two complete benchmark
+datasets: **Quora (522K docs)** and **Touché-2020 (382K docs)**.
 
 ---
 
@@ -18,49 +18,37 @@ graph TB
     classDef extra    fill:#cffafe,stroke:#0891b2,color:#164e63
     classDef storage  fill:#fce7f3,stroke:#db2777,color:#831843
 
-    USER(["👤 User"]):::user
-    FE["🖥️ Frontend\nReact · Vite · Tailwind\n:5173"]:::frontend
-    GW["🔀 API Gateway\nFastAPI · 12 routers\n:8000"]:::gateway
+    USER(["User"]):::user
+    FE["Frontend\nReact · Vite · Tailwind\n:5173"]:::frontend
+    GW["API Gateway\nFastAPI\n:8000"]:::gateway
 
-    subgraph CORE["⚙️ Core Services"]
-        PP["Preprocessing\n:8001\nNormalize·Stem·Lemmatize"]:::core
+    subgraph CORE["Core Services"]
+        PP["Preprocessing\n:8001\nNormalize·Stopwords·Stem"]:::core
         IDX["Indexing\n:8002\nInverted·TF-IDF·BM25·FAISS"]:::core
-        RET["Retrieval\n:8003\nVSM·BM25·BERT·Word2Vec\nHybrid Serial/Parallel"]:::core
+        RET["Retrieval\n:8003\nTF-IDF·BM25·BERT·Word2Vec\nHybrid Serial/Parallel"]:::core
         RNK["Ranking & Eval\n:8004\nMAP·Recall·P@10·nDCG"]:::core
-        QR["Query Refinement\n:8005\nSpell·Synonyms·History"]:::core
-        CLU["Clustering\n:8006\nK-Means·Auto-label"]:::core
+        QR["Query Refinement\n:8005\nSpell·Synonyms·Suggest"]:::core
     end
 
-    subgraph EXTRA["🚀 Additional Features"]
-        ML["Multilingual\n:8007\n50+ languages"]:::extra
-        TD["Topic Detection\n:8008\nLDA"]:::extra
-        PER["Personalization\n:8009\nUser Profiles"]:::extra
+    subgraph EXTRA["Advanced Features"]
+        CLU["Clustering\n:8006\nK-Means + silhouette"]:::extra
         LTR["LTR\n:8010\nGradientBoosting"]:::extra
-        CRW["Crawling\n:8011\nBFS·Auto-Index"]:::extra
-        DST["Distributed IR\n:8012\nShards·RRF"]:::extra
-        RAG["RAG\n:8013\nflan-t5·Extractive"]:::extra
-        AGT["Agents\n:8014\nfocused·exploratory\ncomparison"]:::extra
+        RAG["RAG\n:8013\nflan-t5-small"]:::extra
     end
 
-    subgraph STORE["💾 Persistent Storage"]
-        FIDX[("Indexes\ndata/indexes/\nbm25·tfidf·faiss")]:::storage
+    subgraph STORE["Persistent Storage"]
+        FIDX[("Indexes\ndata/indexes/\nbm25·tfidf·faiss·word2vec")]:::storage
         DOCS[("Document Store\nMongoDB · docs_<dataset>")]:::storage
     end
 
     USER -->|HTTP| FE
     FE   -->|REST JSON| GW
-    GW --> PP & IDX & RET & RNK & QR & CLU
-    GW --> ML & TD & PER & LTR & CRW & DST & RAG & AGT
+    GW --> PP & IDX & RET & RNK & QR
+    GW --> CLU & LTR & RAG
     IDX <-->|read/write| FIDX & DOCS
     RET -->|read| FIDX
     RAG -->|retrieve| RET
-    AGT -->|retrieve| RET
-    AGT -->|refine| QR
-    DST -->|shard search| RET
-    CRW -->|bulk index| IDX
 ```
-
-> 📐 Full detailed diagram with data flow: [docs/architecture.md](docs/architecture.md)
 
 ---
 
@@ -71,36 +59,33 @@ graph TB
 | Service | Port | Responsibility |
 |---------|------|----------------|
 | **API Gateway** | 8000 | Central router — orchestrates all cross-service calls |
-| **Preprocessing** | 8001 | Normalize → Stopwords → Stem (Porter/Snowball) → Lemmatize (spaCy) |
-| **Indexing** | 8002 | Inverted Index, TF-IDF matrix, BM25 Index, FAISS, Document Store |
-| **Retrieval** | 8003 | VSM/TF-IDF, BM25 (tunable k1/b), BERT, Word2Vec, Hybrid Serial/Parallel (RRF) |
+| **Preprocessing** | 8001 | Normalize → Stopwords → Stemming (Porter) — same pipeline for docs and queries |
+| **Indexing** | 8002 | Inverted Index, TF-IDF matrix, BM25 index, FAISS, Document Store |
+| **Retrieval** | 8003 | TF-IDF, BM25 (tunable k1/b), BERT, Word2Vec, Hybrid Serial/Parallel |
 | **Ranking & Eval** | 8004 | MAP, Recall, Precision@10, nDCG |
 | **Query Refinement** | 8005 | Spell correction, WordNet synonym expansion, query suggestions |
-| **Clustering** | 8006 | K-Means on search results with automatic topic labeling |
 
-### Additional Features
+### Advanced Features
 
 | Service | Port | Responsibility |
 |---------|------|----------------|
-| **Multilingual** | 8007 | Cross-language retrieval via `paraphrase-multilingual-MiniLM-L12-v2` (50+ languages) |
-| **Topic Detection** | 8008 | Latent Dirichlet Allocation — corpus topics + per-query detection |
-| **Personalization** | 8009 | TF-IDF user profiles, 70/30 blended re-ranking |
-| **LTR** | 8010 | Learning-to-Rank using GradientBoosting — train / rank endpoints |
-| **Crawling** | 8011 | Async BFS web crawler + automatic indexing into the IR system |
-| **Distributed IR** | 8012 | Parallel shard retrieval with RRF / score fusion |
-| **RAG** | 8013 | Retrieval-Augmented Generation with `flan-t5-small` + extractive fallback |
-| **Agents** | 8014 | Autonomous IR agents: focused / exploratory / comparison strategies |
+| **Clustering** | 8006 | K-Means clustering of search results with auto-k (silhouette) and automatic labeling |
+| **LTR** | 8010 | Learning-to-Rank using GradientBoosting — trained per dataset, train / rank endpoints |
+| **RAG** | 8013 | Retrieval-Augmented Generation with `flan-t5-small` (runs fully offline) |
 
 ---
 
 ## Datasets
 
-| Dataset | Source | Docs | Queries + qrels |
-|---------|--------|------|-----------------|
-| **Quora** | BEIR benchmark | 522K | 10K queries + relevance labels |
-| **FEVER** | BEIR benchmark | 250K | 6K queries + relevance labels |
+| Dataset | Source | Docs | Test queries + qrels |
+|---------|--------|------|----------------------|
+| **Quora** | BEIR — `beir/quora/test` | 522,931 | 10,000 queries · 15,675 judgments |
+| **Touché-2020** | BEIR — `beir/webis-touche2020/v2` | 382,545 | 49 queries · 2,214 judgments (deep-judged) |
 
-> ⚠️ **Antique dataset is forbidden** per project requirements.
+Both are **natural-size, complete BEIR test sets** (no sampling/splitting), used with their **official test queries and qrels**.
+Loaded via [`ir-datasets`](https://ir-datasets.com).
+
+> **Antique dataset is forbidden** per project requirements.
 
 ---
 
@@ -108,12 +93,12 @@ graph TB
 
 | Model | Type | Description |
 |-------|------|-------------|
-| `tfidf` | Sparse | Vector Space Model — TF-IDF + cosine similarity |
-| `bm25` | Sparse | BM25 Okapi with UI-tunable k1 and b parameters |
-| `bert` | Dense | Sentence-BERT dense retrieval via FAISS |
-| `word2vec` | Dense | Average Word2Vec embeddings + cosine similarity |
+| `tfidf` | Sparse (lexical) | Vector Space Model — TF-IDF + cosine similarity |
+| `bm25` | Sparse (lexical) | BM25 via the `bm25s` library with UI-tunable k1 and b |
+| `bert` | Dense (semantic) | Sentence-BERT (MiniLM) dense retrieval via FAISS (vector store) |
+| `word2vec` | Dense (semantic) | Average Word2Vec embeddings + cosine similarity |
 | `hybrid_serial` | Hybrid | BM25 candidates → BERT re-ranking (cascade) |
-| `hybrid_parallel` | Hybrid | TF-IDF + BM25 + BERT in parallel → RRF fusion |
+| `hybrid_parallel` | Hybrid | TF-IDF + BM25 + BERT + Word2Vec → RRF / weighted-linear fusion (weights tunable from the UI) |
 
 ---
 
@@ -122,48 +107,43 @@ graph TB
 ### Local Development (no Docker)
 
 ```bash
-# 1. Activate virtual environment
-.venv\Scripts\activate          # Windows
-source .venv/bin/activate       # Linux/Mac
-
-# 2. Install missing packages
-pip install langdetect==1.0.9 pymongo==4.7.2
-
-# 3. Start MongoDB (document store — original docs read back by _id)
+# 1. (optional) Start MongoDB — stores original document text, read back by _id
 docker run -d -p 27017:27017 --name ir-mongo mongo:7
 
-# 4. Start all services
-python run_local.py             # all 14 services
-python run_local.py --core-only # core 7 only (faster)
+# 2. Start all services (auto-loads Quora + Touché indexes; runs offline)
+.venv\Scripts\python.exe run_local.py --no-reload     # Windows
+python run_local.py --no-reload                       # Linux/Mac
+#   --core-only   start only the 5 core services + Gateway
+#   --service rag start a single service (proves SOA independence)
 
-# 5. Start frontend (new terminal)
-cd frontend && npm run dev
-
-# 6. Open browser
-# Frontend : http://localhost:5173
-# API Docs : http://localhost:8000/docs
+# 3. Open the browser
+#    Frontend : http://localhost:5173
+#    API Docs : http://localhost:8000/docs
 ```
 
 ### With Docker
 
 ```bash
 docker-compose up --build
-# Frontend : http://localhost:5173
-# API Docs : http://localhost:8000/docs
+# Frontend : http://localhost:5173   ·   API Docs : http://localhost:8000/docs
 ```
 
-### Download & Index Datasets
+### Build datasets (offline pipeline, run once)
 
 ```bash
-python data/download_datasets.py      # download Quora + FEVER
-python data/build_vector_index.py     # build FAISS index for BERT/Word2Vec
-python data/migrate_to_mongo.py       # load original document text into MongoDB
+python data/prefetch_models.py                        # cache models for offline use
+python data/fast_index.py   --dataset touche          # index (tfidf/bm25/inverted/store)
+python data/build_vector_index_fast.py --dataset touche   # BERT / FAISS
+python data/build_word2vec.py --dataset touche        # Word2Vec
+python data/build_bm25s.py   --dataset touche         # fast BM25 index
+python data/train_advanced.py --dataset touche --only ltr # train LTR
+python data/run_evaluation.py --dataset touche        # evaluate (qrels) → report
 ```
 
-### Run Tests
+### Run tests
 
 ```bash
-pytest tests/ -v
+.venv/Scripts/python.exe -m pytest tests/ -v
 ```
 
 ---
@@ -173,47 +153,46 @@ pytest tests/ -v
 ```
 information-retrieval-system/
 ├── services/
-│   ├── gateway/          # API Gateway — 12 routers
-│   ├── preprocessing/    # Text preprocessing pipeline
-│   ├── indexing/         # Index building and document store
-│   ├── retrieval/        # All retrieval models
-│   ├── ranking/          # Evaluation metrics
-│   ├── query_refinement/ # Query enhancement
-│   ├── clustering/       # Document clustering
-│   ├── multilingual/     # Cross-language retrieval  :8007
-│   ├── topic_detection/  # LDA topic modeling         :8008
-│   ├── personalization/  # User profiles + reranking  :8009
-│   ├── ltr/              # Learning to Rank            :8010
-│   ├── crawling/         # Web crawler                 :8011
-│   ├── distributed_ir/   # Distributed retrieval       :8012
-│   ├── rag/              # RAG (flan-t5)               :8013
-│   └── agents/           # IR Agents                   :8014
-├── frontend/             # React + Vite + Tailwind CSS  :5173
+│   ├── gateway/          # API Gateway — routes to all services
+│   ├── preprocessing/    # Text preprocessing pipeline      :8001
+│   ├── indexing/         # Index building + document store   :8002
+│   ├── retrieval/        # All six retrieval models          :8003
+│   ├── ranking/          # Evaluation metrics                :8004
+│   ├── query_refinement/ # Query enhancement                 :8005
+│   ├── clustering/       # Documents clustering              :8006
+│   ├── ltr/              # Learning to Rank                  :8010
+│   └── rag/              # RAG (flan-t5)                     :8013
+├── frontend/             # React + Vite + Tailwind CSS       :5173
 │   └── src/
 │       ├── pages/        # Search · Features · Evaluation · About
-│       └── components/features/  # RAG · Agents · Multilingual · Topics · Crawling · Distributed
-├── shared/               # Shared Pydantic models
-├── data/                 # Dataset scripts + indexes
-│   └── indexes/          # Persisted index files per dataset
-├── docs/                 # Architecture diagrams
+│       └── components/   # ResultsView · ClustersView · features/RagView ...
+├── data/                 # Dataset/index/eval scripts + persisted indexes
+│   ├── indexes/          # Persisted (compressed) index files per dataset
+│   └── evaluation_report.json
+├── docs/                 # Architecture diagram + report
 ├── tests/                # Unit tests
-├── run_local.py          # Local launcher (--core-only flag)
-└── docker-compose.yml    # All 14 services
+├── run_local.py          # Local launcher
+└── docker-compose.yml    # All services
 ```
 
 ---
 
 ## Evaluation Results
 
-Metrics computed on Quora dataset (522K documents):
+Standard IR metrics computed with each dataset's **official qrels** (Quora: 50-query sample · Touché: full 49 queries):
 
-| Model | MAP | Recall | P@10 | nDCG |
-|-------|-----|--------|------|------|
-| TF-IDF | — | — | — | — |
-| BM25 | — | — | — | — |
-| Hybrid Parallel | — | — | — | — |
+| Model | Quora MAP | Quora nDCG | | Touché MAP | Touché nDCG |
+|-------|:---:|:---:|---|:---:|:---:|
+| TF-IDF | 0.660 | 0.783 | | 0.102 | 0.390 |
+| BM25 | 0.673 | 0.785 | | **0.187** | **0.498** |
+| BERT | 0.407 | 0.549 | | 0.077 | 0.297 |
+| Word2Vec | 0.156 | 0.212 | | 0.037 | 0.228 |
+| Hybrid-Serial | 0.564 | 0.706 | | 0.125 | 0.329 |
+| **Hybrid-Parallel** | **0.690** | **0.789** | | 0.146 | 0.449 |
 
-> Full evaluation report: [data/evaluation_report.json](data/evaluation_report.json)
+> The best model depends on the dataset: **Hybrid-Parallel** leads on Quora (short questions),
+> while **BM25** leads on Touché (long argument passages) — a known result for argument retrieval.
+> Full report: [data/evaluation_report.json](data/evaluation_report.json)
 
 ---
 
@@ -221,23 +200,23 @@ Metrics computed on Quora dataset (522K documents):
 
 | Layer | Technology |
 |-------|-----------|
-| Backend | Python 3.11 · FastAPI · uvicorn |
-| IR Models | scikit-learn · rank-bm25 · FAISS · sentence-transformers · gensim |
-| NLP | spaCy · NLTK · transformers (flan-t5) |
-| Frontend | React 18 · Vite · Tailwind CSS |
-| Infrastructure | Docker · docker-compose |
-| Datasets | BEIR benchmark via ir-datasets |
+| Backend | Python 3 · FastAPI · uvicorn |
+| Retrieval | scikit-learn (TF-IDF) · bm25s (BM25) · FAISS (BERT) · gensim (Word2Vec) · sentence-transformers (MiniLM) |
+| Features | scikit-learn KMeans (Clustering) · GradientBoosting (LTR) · transformers + flan-t5-small (RAG) |
+| NLP / Data | NLTK · ir-datasets (BEIR) · MongoDB |
+| Frontend | React · Vite · Tailwind CSS |
+| Infrastructure | Docker · docker-compose · offline-capable |
 
 ---
 
 ## Team
 
-| Member | Service Owned |
-|--------|--------------|
+| Member | Responsibility |
+|--------|----------------|
 | Member 1 | Datasets + Preprocessing (:8001) |
-| Member 2 | Indexing (:8002) |
-| Member 3 | Retrieval — Sparse (:8003) |
-| Member 4 | Retrieval — Dense + Hybrid (:8003) |
-| Member 5 | Gateway + Ranking/Eval (:8000, :8004) |
+| Member 2 | Indexing + Document store / MongoDB (:8002) |
+| Member 3 | Retrieval — Sparse: TF-IDF · BM25 (:8003) |
+| Member 4 | Retrieval — Dense + Hybrid: BERT · Word2Vec · Hybrid (:8003) |
+| Member 5 | Gateway + Ranking & Evaluation (:8000, :8004) |
 | Member 6 | Query Refinement + Frontend (:8005, :5173) |
-| Member 7 | Additional Features (:8007–:8014) |
+| Member 7 | Advanced Features: RAG · Clustering · LTR (:8013, :8006, :8010) |
