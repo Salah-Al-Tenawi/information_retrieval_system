@@ -93,16 +93,27 @@ def _generate_answer(question: str, context: str) -> tuple[str, str]:
     """Return (answer, method)."""
     gen = _get_generator()
     if gen is not None:
-        import torch
+        import re, torch
         tokenizer, model = gen
+        # Clean the retrieved context: debate transcripts are full of markers
+        # ([1], P1), Round II, urls...) that the tiny model otherwise echoes.
+        clean = re.sub(r"\[[0-9ivxIVX]+\]|https?://\S+|\b[PC]\d\)|Round\s*\d+", " ", context)
+        clean = re.sub(r"\s+", " ", clean).strip()
         prompt = (
-            f"Answer the question based on the context below.\n\n"
-            f"Context: {context[:1000]}\n\n"
+            "Read the context and write a clear one-paragraph answer to the question.\n\n"
+            f"Context: {clean[:1200]}\n\n"
             f"Question: {question}\n\nAnswer:"
         )
         inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512)
         with torch.no_grad():
-            output_ids = model.generate(**inputs, max_new_tokens=150, do_sample=False)
+            output_ids = model.generate(
+                **inputs,
+                max_new_tokens=120,
+                min_new_tokens=20,          # avoid 1-token "[A]" garbage
+                num_beams=4,                # beam search → more coherent
+                no_repeat_ngram_size=3,
+                early_stopping=True,
+            )
         answer = tokenizer.decode(output_ids[0], skip_special_tokens=True).strip()
         return answer, "flan-t5-small"
     # Fallback
