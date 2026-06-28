@@ -33,7 +33,7 @@ graph TB
     subgraph EXTRA["Advanced Features"]
         CLU["Clustering\n:8006\nK-Means + silhouette"]:::extra
         LTR["LTR\n:8010\nGradientBoosting"]:::extra
-        RAG["RAG\n:8013\nflan-t5-small"]:::extra
+        RAG["RAG\n:8013\nflan-t5-base"]:::extra
     end
 
     subgraph STORE["Persistent Storage"]
@@ -71,7 +71,7 @@ graph TB
 |---------|------|----------------|
 | **Clustering** | 8006 | K-Means clustering of search results with auto-k (silhouette) and automatic labeling |
 | **LTR** | 8010 | Learning-to-Rank using GradientBoosting — trained per dataset, train / rank endpoints |
-| **RAG** | 8013 | Retrieval-Augmented Generation with `flan-t5-small` (runs fully offline) |
+| **RAG** | 8013 | Retrieval-Augmented Generation with `flan-t5-base` (runs fully offline) |
 
 ---
 
@@ -202,7 +202,7 @@ Standard IR metrics computed with each dataset's **official qrels** (Quora: 50-q
 |-------|-----------|
 | Backend | Python 3 · FastAPI · uvicorn |
 | Retrieval | scikit-learn (TF-IDF) · bm25s (BM25) · FAISS (BERT) · gensim (Word2Vec) · sentence-transformers (MiniLM) |
-| Features | scikit-learn KMeans (Clustering) · GradientBoosting (LTR) · transformers + flan-t5-small (RAG) |
+| Features | scikit-learn KMeans (Clustering) · GradientBoosting (LTR) · transformers + flan-t5-base (RAG) |
 | NLP / Data | NLTK · ir-datasets (BEIR) · MongoDB |
 | Frontend | React · Vite · Tailwind CSS |
 | Infrastructure | Docker · docker-compose · offline-capable |

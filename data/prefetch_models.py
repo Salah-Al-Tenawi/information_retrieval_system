@@ -5,7 +5,7 @@ while online; afterwards every service finds its assets in the local cache.
 
 Caches populated:
   - HuggingFace models (~/.cache/huggingface): BERT retrieval, multilingual
-    sentence-transformer, RAG generator (flan-t5-small)
+    sentence-transformer, RAG generator (flan-t5-base)
   - NLTK data: stopwords, punkt, punkt_tab, wordnet, omw-1.4
 
 Usage:
@@ -16,7 +16,7 @@ import sys
 HF_MODELS = {
     "BERT retrieval":   "sentence-transformers/all-MiniLM-L6-v2",
 }
-RAG_MODEL = "google/flan-t5-small"
+RAG_MODEL = "google/flan-t5-base"
 NLTK_RESOURCES = ["stopwords", "punkt", "punkt_tab", "wordnet", "omw-1.4"]
 
 

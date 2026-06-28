@@ -5,7 +5,7 @@ Pipeline:
   1. Retrieve top-k documents from the Retrieval service
   2. Fetch snippets from the Indexing document store
   3. Build a context prompt from the retrieved passages
-  4. Generate an answer using flan-t5-small (downloads ~300 MB on first use)
+  4. Generate an answer using flan-t5-base (downloads ~1 GB on first use)
      Falls back to extractive summarisation if transformers unavailable.
 
 Endpoints:
@@ -48,13 +48,13 @@ async def _preprocess(client: httpx.AsyncClient, text: str) -> str:
 
 _generator = None   # lazy-loaded (tokenizer, model) tuple
 _generator_error: str | None = None
-_GEN_MODEL = "google/flan-t5-small"
+_GEN_MODEL = "google/flan-t5-base"
 
 
 # ── Generator (lazy) ─────────────────────────────────────────────────────────
 
 def _get_generator():
-    """Load flan-t5 directly via AutoModelForSeq2SeqLM (not the pipeline task
+    """Load flan-t5-base directly via AutoModelForSeq2SeqLM (not the pipeline task
     registry — newer transformers dropped the "text2text-generation" task).
     Works fully offline from the local HF cache."""
     global _generator, _generator_error
@@ -95,27 +95,32 @@ def _generate_answer(question: str, context: str) -> tuple[str, str]:
     if gen is not None:
         import re, torch
         tokenizer, model = gen
-        # Clean the retrieved context: debate transcripts are full of markers
-        # ([1], P1), Round II, urls...) that the tiny model otherwise echoes.
-        clean = re.sub(r"\[[0-9ivxIVX]+\]|https?://\S+|\b[PC]\d\)|Round\s*\d+", " ", context)
+        # Clean the retrieved context. The passages arrive as "[Title] snippet",
+        # and debate transcripts are full of markers ([1], P1), Round II, urls...).
+        # Strip EVERY bracketed segment — otherwise the model just echoes the
+        # "[Title]" prefixes back instead of synthesising an answer.
+        clean = re.sub(r"\[[^\]]*\]|https?://\S+|\b[PC]\d\)|Round\s*\d+", " ", context)
         clean = re.sub(r"\s+", " ", clean).strip()
         prompt = (
-            "Read the context and write a clear one-paragraph answer to the question.\n\n"
-            f"Context: {clean[:1200]}\n\n"
+            "Answer the question using only the information in the context below. "
+            "Write 2-3 complete sentences in your own words. Do not copy titles or "
+            "list items, and do not repeat the question.\n\n"
+            f"Context: {clean[:1500]}\n\n"
             f"Question: {question}\n\nAnswer:"
         )
         inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=512)
         with torch.no_grad():
             output_ids = model.generate(
                 **inputs,
-                max_new_tokens=120,
-                min_new_tokens=20,          # avoid 1-token "[A]" garbage
+                max_new_tokens=160,
+                min_new_tokens=25,          # avoid 1-token "[A]" garbage
                 num_beams=4,                # beam search → more coherent
                 no_repeat_ngram_size=3,
+                repetition_penalty=1.3,     # discourage echoing the same phrases
                 early_stopping=True,
             )
         answer = tokenizer.decode(output_ids[0], skip_special_tokens=True).strip()
-        return answer, "flan-t5-small"
+        return answer, "flan-t5-base"
     # Fallback
     answer = _extractive_answer(question, [context])
     return answer, "extractive"
@@ -176,6 +181,10 @@ async def _fetch_snippets(client: httpx.AsyncClient,
                 info = docs.get(r["doc_id"], {})
                 r["title"]   = info.get("title",   r["doc_id"])
                 r["snippet"] = info.get("snippet", "")
+                # Full document text — used to build the generation context.
+                # The 200-char snippet is often just the debate intro ("this is
+                # a controversial topic…") with no actual arguments to ground on.
+                r["content"] = info.get("content", "") or info.get("snippet", "")
     except Exception:
         pass
     return results
@@ -192,7 +201,7 @@ def health():
 @app.get("/rag/status")
 def rag_status():
     if _generator:
-        return {"generator": "flan-t5-small", "status": "ready"}
+        return {"generator": "flan-t5-base", "status": "ready"}
     if _generator_error:
         return {"generator": "unavailable", "error": _generator_error,
                 "fallback": "extractive"}
@@ -227,9 +236,12 @@ async def rag_query(req: RAGRequest):
         results = await _retrieve(client, req)
         results = await _fetch_snippets(client, req.dataset, results)
 
+    # Build the generation context from the FULL document text (not the 200-char
+    # snippet, which is usually just the intro). Cap each doc so one long debate
+    # transcript doesn't crowd out the others.
     passages = [
-        f"[{r.get('title', r['doc_id'])}] {r.get('snippet', '')}"
-        for r in results if r.get("snippet")
+        (r.get("content") or r.get("snippet", ""))[:600]
+        for r in results if (r.get("content") or r.get("snippet"))
     ]
 
     if not passages:
